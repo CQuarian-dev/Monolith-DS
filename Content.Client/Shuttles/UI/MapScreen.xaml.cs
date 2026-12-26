@@ -1,7 +1,7 @@
 using System.Linq;
 using System.Numerics;
 using Content.Client.Shuttles.Systems;
-using Content.Shared._LuaM.Shuttles; // LuaM
+using Content.Shared._SCM.Shuttles; // SCM
 using Content.Shared._Mono.Detection;
 using Content.Shared._NF.Shuttles.Components;
 using Content.Shared._WG.Planets; // WOLFGATE(Planets)
@@ -24,7 +24,7 @@ using Robust.Shared.Player;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
-using Content.Client.Stylesheets; // LuaM
+using Content.Client.Stylesheets; // SCM
 
 namespace Content.Client.Shuttles.UI;
 
@@ -36,8 +36,8 @@ public sealed partial class MapScreen : BoxContainer
     private SharedMapSystem _mapManager => _entManager.System<SharedMapSystem>();
     [Dependency] private IRobustRandom _random = default!;
     private readonly DetectionSystem _detection; // Mono
-    private readonly FriendlyIffSystem _friendlyIff; // LuaM
-    private readonly RadarStealthFieldSystem _stealthField; // LuaM
+    private readonly FriendlyIffSystem _friendlyIff; // SCM
+    private readonly RadarStealthFieldSystem _stealthField; // SCM
     private readonly SharedAudioSystem _audio;
     private readonly SharedMapSystem _maps;
     private readonly ShuttleSystem _shuttles;
@@ -88,18 +88,18 @@ public sealed partial class MapScreen : BoxContainer
         IoCManager.InjectDependencies(this);
 
         _detection = _entManager.System<DetectionSystem>(); // Mono
-        _friendlyIff = _entManager.System<FriendlyIffSystem>(); // LuaM
-        _stealthField = _entManager.System<RadarStealthFieldSystem>(); // LuaM
+        _friendlyIff = _entManager.System<FriendlyIffSystem>(); // SCM
+        _stealthField = _entManager.System<RadarStealthFieldSystem>(); // SCM
         _audio = _entManager.System<SharedAudioSystem>();
         _maps = _entManager.System<SharedMapSystem>();
         _shuttles = _entManager.System<ShuttleSystem>();
         _xformSystem = _entManager.System<SharedTransformSystem>();
 
-//        MapRebuildButton.OnPressed += MapRebuildPressed; // Commented by LuaM
-        InitializeMapTarget(); // LuaM
-        InitializeMapSearch(); // LuaM
-        InitializeRadarMenu(); // LuaM
-        InitializeMapTargetBlock(); // LuaM
+//        MapRebuildButton.OnPressed += MapRebuildPressed; // Commented by SCM
+        InitializeMapTarget(); // SCM
+        InitializeMapSearch(); // SCM
+        InitializeRadarMenu(); // SCM
+        InitializeMapTargetBlock(); // SCM
 
         OnVisibilityChanged += OnVisChange;
 
@@ -108,8 +108,8 @@ public sealed partial class MapScreen : BoxContainer
 
 //        _ftlStyle = new StyleBoxFlat(Color.LimeGreen); // Commented by Lua
 //        FTLBar.ForegroundStyleBoxOverride = _ftlStyle; // Commented by Lua
-        InitializeLuaMap(); // Lua
-        InitializeMapNavigator(); // LuaM
+        InitializeMapControls(); // Lua
+        InitializeMapNavigator(); // SCM
 
         // Just pass it on up.
         MapRadar.RequestFTL += (coords, angle) =>
@@ -204,9 +204,9 @@ public sealed partial class MapScreen : BoxContainer
 
         if (IsFTLBlocked())
         {
-//            MapRebuildButton.Disabled = true; // Commented by LuaM
+//            MapRebuildButton.Disabled = true; // Commented by SCM
             ClearMapObjects();
-            RequestMapRefresh(); // LuaM: rescan as soon as FTL is available again
+            RequestMapRefresh(); // SCM: rescan as soon as FTL is available again
         }
     }
 
@@ -274,15 +274,15 @@ public sealed partial class MapScreen : BoxContainer
             return;
 
         // Centre map screen to the shuttle.
-        // LuaM-start
+        // SCM-start
         if (_entManager.TryGetComponent(_shuttleEntity, out TransformComponent? shuttle) && shuttle.MapID != MapId.Nullspace)
         {
             var mapPos = _xformSystem.GetMapCoordinates(shuttle);
             MapRadar.SetMap(mapPos.MapId, mapPos.Position);
         }
-        // LuaM-end
+        // SCM-end
 
-        RequestMapRefresh(); // LuaM
+        RequestMapRefresh(); // SCM
     }
 
     /// <summary>
@@ -305,7 +305,7 @@ public sealed partial class MapScreen : BoxContainer
         _pendingMapObjects.Clear();
 
         _nextPing = _timing.CurTime + _pingCooldown;
-//        MapRebuildButton.Disabled = true; // Commented by LuaM
+//        MapRebuildButton.Disabled = true; // Commented by SCM
     }
 
     private void BumpMapDequeue()
@@ -313,7 +313,7 @@ public sealed partial class MapScreen : BoxContainer
         _nextMapDequeue = _timing.CurTime + TimeSpan.FromSeconds(_random.NextFloat(_minMapDequeue, _maxMapDequeue));
     }
 
-// LuaM-commented-start: the scan button is gone
+// SCM-commented-start: the scan button is gone
 //    private void MapRebuildPressed(BaseButton.ButtonEventArgs obj)
 //    {
 //        MapRadar.ShowFTLRangeOnly = true;
@@ -322,7 +322,7 @@ public sealed partial class MapScreen : BoxContainer
 //        // Reset range back after map pinging is complete.
 //        MapRadar.ShowFTLRangeOnly = !MapFTLButton.Pressed;
 //    }
-// LuaM-commented-end
+// SCM-commented-end
 
     /// <summary>
     /// Clears all sector objects across all maps (e.g. if we start FTLing or need to re-ping).
@@ -330,15 +330,15 @@ public sealed partial class MapScreen : BoxContainer
     private void ClearMapObjects()
     {
         _mapObjectControls.Clear();
-        ClearMapNavigatorRows(); // LuaM
+        ClearMapNavigatorRows(); // SCM
         HyperspaceDestinations.RemoveAllChildren();
         _pendingMapObjects.Clear();
         _mapObjects.Clear();
         _mapHeadings.Clear();
     }
 
-    // LuaM-start: planets, caverns, their air layers and flight gaps are not sector destinations
-    private bool LuaMHiddenMap(EntityUid map)
+    // SCM-start: planets, caverns, their air layers and flight gaps are not sector destinations
+    private bool SCMHiddenMap(EntityUid map)
     {
         return _entManager.HasComponent<Content.Shared._CE.ZLevels.Core.Components.CEZTransitMapComponent>(map)
             || _entManager.HasComponent<Content.Shared._WG.Planets.WGPlanetLayerComponent>(map)
@@ -346,7 +346,7 @@ public sealed partial class MapScreen : BoxContainer
             || _entManager.TryGetComponent(map, out Content.Shared._CE.ZLevels.Core.Components.CEZMapComponent? zMap)
             && zMap.Depth != 0;
     }
-    // LuaM-end
+    // SCM-end
 
     /// <summary>
     /// Gets all map objects at time of ping and adds them to pending to be added over time.
@@ -355,13 +355,13 @@ public sealed partial class MapScreen : BoxContainer
     {
         ClearMapObjects();
 
-        // LuaM-start
+        // SCM-start
         if (!_entManager.TryGetComponent(_shuttleEntity, out TransformComponent? shuttleXform))
             return;
 
         var mapComps = _entManager.AllEntityQueryEnumerator<MapComponent, TransformComponent, MetaDataComponent>();
         var ourMap = shuttleXform.MapID;
-        // LuaM-end
+        // SCM-end
 
         while (mapComps.MoveNext(out var mapUid, out var mapComp, out var mapXform, out var mapMetadata))
         {
@@ -370,7 +370,7 @@ public sealed partial class MapScreen : BoxContainer
                 continue;
             }
 
-            if (LuaMHiddenMap(mapUid)) // LuaM
+            if (SCMHiddenMap(mapUid)) // SCM
                 continue;
 
             var mapName = mapMetadata.EntityName;
@@ -386,20 +386,20 @@ public sealed partial class MapScreen : BoxContainer
 
 //            heading.MinHeight = 32f; // Commented by Lua
             heading.AddStyleClass(ContainerButton.StyleClassButton);
-            heading.AddStyleClass(ConsoleStyles.Button); // LuaM // LuaM: ButtonSquare > console button
+            heading.AddStyleClass(ConsoleStyles.Button); // SCM // SCM: ButtonSquare > console button
             heading.HorizontalAlignment = HAlignment.Stretch;
             heading.Label.HorizontalAlignment = HAlignment.Center;
             heading.Label.HorizontalExpand = true;
             heading.HorizontalExpand = true;
-            heading.Margin = new Thickness(0, 4, 0, 0); // LuaM
+            heading.Margin = new Thickness(0, 4, 0, 0); // SCM
             StyleMapHeading(heading); // Lua
 
             var gridContents = new BoxContainer()
             {
                 Orientation = LayoutOrientation.Vertical,
                 VerticalExpand = true,
-                Margin = new Thickness(2, 2, 2, 2), // LuaM      
-                SeparationOverride = 2, // LuaM
+                Margin = new Thickness(2, 2, 2, 2), // SCM
+                SeparationOverride = 2, // SCM
             };
 
             var body = new CollapsibleBody()
@@ -429,13 +429,13 @@ public sealed partial class MapScreen : BoxContainer
                 _entManager.TryGetComponent(grid.Owner, out IFFComponent? iffComp);
 
                 // Mono
-                var friendly = _friendlyIff.IsFriendlyToLocalPlayer(grid.Owner); // LuaM: own faction sees through IFF off
-                var hideLabel = iffComp != null && (iffComp.Flags & IFFFlags.HideLabel) != 0x0 && grid.Owner != _shuttleEntity && !friendly; // never hide our own label // LuaM: friendly
+                var friendly = _friendlyIff.IsFriendlyToLocalPlayer(grid.Owner); // SCM: own faction sees through IFF off
+                var hideLabel = iffComp != null && (iffComp.Flags & IFFFlags.HideLabel) != 0x0 && grid.Owner != _shuttleEntity && !friendly; // never hide our own label // SCM: friendly
                 var detectionLevel = _console == null ? DetectionLevel.Detected : _detection.IsGridDetected(grid.Owner, _console.Value);
                 var detected = detectionLevel != DetectionLevel.Undetected || !hideLabel;
                 if (!detected || iffComp != null && (iffComp.Flags & IFFFlags.Hide) != 0x0)
                     continue;
-                if (grid.Owner != _shuttleEntity && _stealthField.IsHiddenFromLocalPlayer(grid.Owner, _console ?? _shuttleEntity)) // LuaM
+                if (grid.Owner != _shuttleEntity && _stealthField.IsHiddenFromLocalPlayer(grid.Owner, _console ?? _shuttleEntity)) // SCM
                     continue;
                 if (grid.Owner != _shuttleEntity && _entManager.HasComponent<Content.Shared._Lua.SpaceHazards.NebulaVeilTrackedComponent>(grid.Owner)) // Lua: veil nebula
                     continue;
@@ -450,7 +450,7 @@ public sealed partial class MapScreen : BoxContainer
                     Name = name, // Mono
                     Entity = grid.Owner,
                     HideButton = iffComp != null && (iffComp.Flags & IFFFlags.HideLabelAlways) != 0x0
-                        && !friendly, // LuaM: own faction also sees grids hidden by docking at a faction station
+                        && !friendly, // SCM: own faction also sees grids hidden by docking at a faction station
                 };
 
                 // Always show our shuttle immediately
@@ -495,7 +495,7 @@ public sealed partial class MapScreen : BoxContainer
 
         // Need to sort from furthest way to nearest (as we will pop from the end of the list first).
         // Also prioritise those on our map first.
-        var shuttlePos = _xformSystem.GetWorldPosition(shuttleXform); // LuaM
+        var shuttlePos = _xformSystem.GetWorldPosition(shuttleXform); // SCM
 
         _pendingMapObjects.Sort((x, y) =>
         {
@@ -548,19 +548,19 @@ public sealed partial class MapScreen : BoxContainer
             return;
 
         var coordinates = _shuttles.GetMapCoordinates(mapObject);
-        // LuaM-start
+        // SCM-start
         if (coordinates.MapId == MapId.Nullspace)
             return;
-        // LuaM-end
-        MapRadar.SelectMapObject(mapObject); // LuaM: full size label for the picked object
+        // SCM-end
+        MapRadar.SelectMapObject(mapObject); // SCM: full size label for the picked object
 
-        // LuaM-start: a grid row selects the object for the target block, the crosshair button centres the map
+        // SCM-start: a grid row selects the object for the target block, the crosshair button centres the map
         if (mapObject is GridMapObject grid && coordinates.MapId == MapRadar.ViewingMap)
         {
             MapRadar.SelectInfo(grid.Entity, mapObject.Name, GetMapObjectKind(mapObject), GetMapObjectColor(mapObject));
             return;
         }
-        // LuaM-end
+        // SCM-end
 
         // If it's our map then scroll, otherwise just set position there.
         MapRadar.SetMap(coordinates.MapId, coordinates.Position, recentering: true);
@@ -569,7 +569,7 @@ public sealed partial class MapScreen : BoxContainer
     // Frontier: entity tracking
     private void OnMapObjectTrackPress(IMapObject mapObject)
     {
-        // LuaM-start
+        // SCM-start
         if (mapObject is not GridMapObject gridObj || !_entManager.TryGetNetEntity(gridObj.Entity, out var target))
             return;
 
@@ -578,7 +578,7 @@ public sealed partial class MapScreen : BoxContainer
             return;
 
         RequestTrackEntity?.Invoke(shuttle, target.Value);
-        // LuaM-end
+        // SCM-end
     }
     // End Frontier: entity tracking
 
@@ -605,19 +605,19 @@ public sealed partial class MapScreen : BoxContainer
 //            HorizontalExpand = true,
 //            SizeFlagsStretchRatio = 4, // Frontier
 //        };
-//        gridButton.AddStyleClass(StyleBase.ButtonSquare); // LuaM 
+//        gridButton.AddStyleClass(StyleBase.ButtonSquare); // SCM
 
 //        var gridContainer = new BoxContainer()
 //        {
-//            Margin = new Thickness(2, 2), // LuaM
+//            Margin = new Thickness(2, 2), // SCM
 //            Children =
 //            {
-//                // LuaM-comented-start:
+//                // SCM-comented-start:
 //                // new Control()
 //                // {
 //                //     MinWidth = 32f,
 //                // },
-//                // LuaM-comented-end
+//                // SCM-comented-end
 //                gridButton
 //            }
 //        };
@@ -639,7 +639,7 @@ public sealed partial class MapScreen : BoxContainer
 //                HorizontalExpand = true,
 //                SizeFlagsStretchRatio = 1,
 //            };
-//            trackButton.AddStyleClass(StyleBase.ButtonSquare); //  LuaM
+//            trackButton.AddStyleClass(StyleBase.ButtonSquare); //  SCM
 //            trackButton.OnPressed += args =>
 //            {
 //                OnMapObjectTrackPress(mapObj);
@@ -652,7 +652,7 @@ public sealed partial class MapScreen : BoxContainer
         var gridContainer = CreateMapObjectRow(mapObj);
         _mapObjectControls.Add(gridContainer, GetMapObjectSortKey(mapObj));
         gridContents.AddChild(gridContainer);
-        if (_mapCategory >= 0 || _mapSearch.Length > 0) // LuaM
+        if (_mapCategory >= 0 || _mapSearch.Length > 0) // SCM
             ApplyMapSearch();
 // Lua-end
 
@@ -691,7 +691,7 @@ public sealed partial class MapScreen : BoxContainer
     protected override void FrameUpdate(FrameEventArgs args)
     {
         base.FrameUpdate(args);
-        UpdateMapTargetBlock(); // LuaM
+        UpdateMapTargetBlock(); // SCM
 
         var curTime = _timing.CurTime;
 
@@ -704,14 +704,14 @@ public sealed partial class MapScreen : BoxContainer
         //     BumpMapDequeue();
         // }
 
-// LuaM-commented-start:
+// SCM-commented-start:
 //        if (!IsFTLBlocked() && _nextPing < curTime)
 //        {
 //            MapRebuildButton.Disabled = false;
 //        }
-// LuaM-commented-end
-        UpdateMapAutoRefresh(curTime); // LuaM
-        UpdateMapNavigator(curTime); // LuaM
+// SCM-commented-end
+        UpdateMapAutoRefresh(curTime); // SCM
+        UpdateMapNavigator(curTime); // SCM
 
         var progress = _ftlTime.ProgressAt(curTime);
         FTLBar.SetProgress(float.IsFinite(progress) ? progress : 1); // Lua

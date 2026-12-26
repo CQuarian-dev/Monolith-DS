@@ -143,7 +143,7 @@ public sealed partial class GasAnalyzerSystem : EntitySystem
         if (!Resolve(uid, ref component))
             return false;
 
-        // LuaM-start
+        // SCM-start
         // Both transforms must still exist before the range check.
         if (TerminatingOrDeleted(component.User) ||
             component.Target is { } target && TerminatingOrDeleted(target))
@@ -152,7 +152,7 @@ public sealed partial class GasAnalyzerSystem : EntitySystem
             DisableAnalyzer((uid, component), component.User);
             return false;
         }
-        // LuaM-end
+        // SCM-end
 
         // check if the user has walked away from what they scanned
         if (component.Target.HasValue)

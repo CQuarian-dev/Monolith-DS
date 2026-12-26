@@ -16,12 +16,12 @@ public sealed partial class FultonSystem : SharedFultonSystem
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<FultonBeaconComponent, ComponentShutdown>(OnBeaconShutdown); // LuaM
+        SubscribeLocalEvent<FultonBeaconComponent, ComponentShutdown>(OnBeaconShutdown); // SCM
         SubscribeLocalEvent<FultonedComponent, ComponentStartup>(OnFultonedStartup);
         SubscribeLocalEvent<FultonedComponent, ComponentShutdown>(OnFultonedShutdown);
     }
 
-    // LuaM-start
+    // SCM-start
     private void OnBeaconShutdown(Entity<FultonBeaconComponent> beacon, ref ComponentShutdown args)
     {
         // Paused stacks can enter PVS after their beacon has already been deleted.
@@ -35,7 +35,7 @@ public sealed partial class FultonSystem : SharedFultonSystem
             Dirty(uid, fulton);
         }
     }
-    // LuaM-end
+    // SCM-end
 
     private void OnFultonedShutdown(EntityUid uid, FultonedComponent component, ComponentShutdown args)
     {

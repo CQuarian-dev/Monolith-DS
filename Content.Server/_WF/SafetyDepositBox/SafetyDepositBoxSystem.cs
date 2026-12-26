@@ -1,6 +1,6 @@
-using System.Diagnostics.CodeAnalysis; // LuaM
+using System.Diagnostics.CodeAnalysis; // SCM
 using System.IO;
-using System.Linq; // LuaM
+using System.Linq; // SCM
 using System.Threading.Tasks;
 using Content.Server._Mono.MonoCoins;
 using Content.Server.Administration.Logs;
@@ -10,7 +10,7 @@ using Content.Server.Hands.Systems;
 using Content.Server.Popups;
 using Content.Server.Preferences.Managers;
 using Content.Server._NF.Bank;
-using Content.Shared._LuaM.SafetyDepositBox; // LuaM
+using Content.Shared._SCM.SafetyDepositBox; // SCM
 using Content.Shared._NF.Bank.Components;
 using Content.Shared._WF.SafetyDepositBox.BUI;
 using Content.Shared._WF.SafetyDepositBox.Components;
@@ -18,9 +18,9 @@ using Content.Shared._WF.SafetyDepositBox.Events;
 using Content.Shared.Database;
 using Content.Shared.Storage;
 using Content.Shared.Storage.EntitySystems;
-using Content.Shared.Timing; // LuaM
+using Content.Shared.Timing; // SCM
 using Content.Shared.Containers.ItemSlots;
-using Content.Shared.Item; // LuaM
+using Content.Shared.Item; // SCM
 using Content.Shared.Labels.Components;
 using Content.Shared.Labels.EntitySystems;
 using Content.Shared.Preferences;
@@ -44,9 +44,9 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
     [Dependency] private HandsSystem _hands = default!;
     [Dependency] private TransformSystem _transform = default!;
     [Dependency] private IServerDbManager _dbManager = default!;
-    [Dependency] private SafetyDepositRulesSystem _depositRules = default!; // LuaM
+    [Dependency] private SafetyDepositRulesSystem _depositRules = default!; // SCM
     [Dependency] private SharedStorageSystem _storage = default!;
-    [Dependency] private SharedContainerSystem _containers = default!; // LuaM
+    [Dependency] private SharedContainerSystem _containers = default!; // SCM
     [Dependency] private ItemSlotsSystem _itemSlots = default!;
     [Dependency] private SharedLabelSystem _label = default!; // Wicce: LabelSystem -> SharedLabelSystem
     [Dependency] private IServerPreferencesManager _prefsManager = default!;
@@ -55,7 +55,7 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
     [Dependency] private MapLoaderSystem _loader = default!;
     [Dependency] private MonoCoinsManager _coinBase = default!; // I had to.
     [Dependency] private ISharedPlayerManager _playerManager = default!;
-    [Dependency] private UseDelaySystem _useDelay = default!; // LuaM
+    [Dependency] private UseDelaySystem _useDelay = default!; // SCM
 
     private readonly HashSet<Guid> _pendingBoxes = new();
 
@@ -189,7 +189,7 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
         }
         else
         {
-            ConsolePopup(player, Loc.GetString("safety-deposit-popup-invalid-size")); // LuaM: localized
+            ConsolePopup(player, Loc.GetString("safety-deposit-popup-invalid-size")); // SCM: localized
             PlayDenySound(uid, component);
             return;
         }
@@ -198,7 +198,7 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
         // Create the box in the database
         if (!_prefsManager.TryGetCachedPreferences(userId, out var prefs) || !_playerManager.TryGetSessionByEntity(player, out var session) || prefs.SelectedCharacter is not HumanoidCharacterProfile profile)
         {
-            ConsolePopup(player, Loc.GetString("safety-deposit-popup-no-character")); // LuaM: localized
+            ConsolePopup(player, Loc.GetString("safety-deposit-popup-no-character")); // SCM: localized
             PlayDenySound(uid, component);
             return;
         }
@@ -206,7 +206,7 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
         // Check bank account
         if (!TryComp<BankAccountComponent>(player, out var bank))
         {
-            ConsolePopup(player, Loc.GetString("safety-deposit-popup-no-bank")); // LuaM: localized
+            ConsolePopup(player, Loc.GetString("safety-deposit-popup-no-bank")); // SCM: localized
             PlayDenySound(uid, component);
             return;
         }
@@ -218,7 +218,7 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
 
         if (initialBankBalance < cost)
         {
-            ConsolePopup(player, Loc.GetString("safety-deposit-popup-insufficient-funds", ("cost", $"{cost:N0}"), ("bank", $"{bank.Balance:N0}"), ("savings", $"{initialBankBalance - bank.Balance:N0}"))); // LuaM: localized
+            ConsolePopup(player, Loc.GetString("safety-deposit-popup-insufficient-funds", ("cost", $"{cost:N0}"), ("bank", $"{bank.Balance:N0}"), ("savings", $"{initialBankBalance - bank.Balance:N0}"))); // SCM: localized
             PlayDenySound(uid, component);
             return;
         }
@@ -226,7 +226,7 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
         // Withdraw from bank
         if (!_bankSystem.TryBankWithdraw(session!, prefs!, profile, (int)(initialBankBalance - bankBalance), out var newBalance, true))
         {
-            ConsolePopup(player, Loc.GetString("safety-deposit-popup-transaction-failed")); // LuaM: localized
+            ConsolePopup(player, Loc.GetString("safety-deposit-popup-transaction-failed")); // SCM: localized
             PlayDenySound(uid, component);
             return;
         }
@@ -279,7 +279,7 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
         // Mark the box as withdrawn so it shows "In World" in the UI
         await _dbManager.ClearSafetyDepositBoxItems(box.BoxId, _gameTicker.RoundId);
 
-        ConsolePopup(player, Loc.GetString("safety-deposit-popup-purchased", ("id", box.BoxId.ToString()[..8]))); // LuaM: localized
+        ConsolePopup(player, Loc.GetString("safety-deposit-popup-purchased", ("id", box.BoxId.ToString()[..8]))); // SCM: localized
         PlayConfirmSound(consoleUid, component);
 
         _adminLogger.Add(LogType.Action, LogImpact.Medium,
@@ -300,14 +300,14 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
         var boxEntity = component.BoxSlot.Item;
         if (boxEntity == null)
         {
-            ConsolePopup(player, Loc.GetString("safety-deposit-popup-insert-box")); // LuaM: localized
+            ConsolePopup(player, Loc.GetString("safety-deposit-popup-insert-box")); // SCM: localized
             PlayDenySound(uid, component);
             return;
         }
 
         if (!TryComp<SafetyDepositBoxComponent>(boxEntity.Value, out var boxComp) || !boxComp.BoxId.HasValue)
         {
-            ConsolePopup(player, Loc.GetString("safety-deposit-popup-invalid-box")); // LuaM: localized
+            ConsolePopup(player, Loc.GetString("safety-deposit-popup-invalid-box")); // SCM: localized
             PlayDenySound(uid, component);
             return;
         }
@@ -316,7 +316,7 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
         var userId = actor.PlayerSession.UserId;
         if (!_prefsManager.TryGetCachedPreferences(userId, out var prefs))
         {
-            ConsolePopup(player, Loc.GetString("safety-deposit-popup-no-character")); // LuaM: localized
+            ConsolePopup(player, Loc.GetString("safety-deposit-popup-no-character")); // SCM: localized
             PlayDenySound(uid, component);
             return;
         }
@@ -324,7 +324,7 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
         var characterIndex = prefs.SelectedCharacterIndex;
         if (boxComp.OwnerId != userId.UserId || boxComp.CharacterIndex != characterIndex)
         {
-            ConsolePopup(player, Loc.GetString("safety-deposit-popup-not-owner")); // LuaM: localized
+            ConsolePopup(player, Loc.GetString("safety-deposit-popup-not-owner")); // SCM: localized
             PlayDenySound(uid, component);
             return;
         }
@@ -332,12 +332,12 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
         // Serialize the contents
         if (!TryComp<StorageComponent>(boxEntity.Value, out var storageComp))
         {
-            ConsolePopup(player, Loc.GetString("safety-deposit-popup-no-storage")); // LuaM: localized
+            ConsolePopup(player, Loc.GetString("safety-deposit-popup-no-storage")); // SCM: localized
             PlayDenySound(uid, component);
             return;
         }
 
-        // LuaM-start
+        // SCM-start
         foreach (var item in storageComp.Container.ContainedEntities)
         {
             if (!_depositRules.IsManuallyBlocked(item))
@@ -347,7 +347,7 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
             PlayDenySound(uid, component);
             return;
         }
-        // LuaM-end
+        // SCM-end
 
         DepositBoxAsync(uid, component, player, boxEntity.Value, boxComp, storageComp);
     }
@@ -374,7 +374,7 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
         }
     }
 
-    // LuaM-start
+    // SCM-start
     // The map serializer skips unsavable children without failing the parent.
     private bool CanSaveItem(EntityUid item)
     {
@@ -432,7 +432,7 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
         data = serialized;
         return true;
     }
-    // LuaM-end
+    // SCM-end
 
     private async Task DepositBox(
         EntityUid consoleUid,
@@ -442,14 +442,14 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
         SafetyDepositBoxComponent boxComp,
         StorageComponent storageComp)
     {
-        // LuaM-start
+        // SCM-start
         if (!TrySerializeItems(storageComp.Container.ContainedEntities, out var entityDataList, out var failedItem))
         {
             ConsolePopup(player, Loc.GetString("safety-deposit-popup-save-failed", ("item", failedItem)));
             PlayDenySound(consoleUid, component);
             return;
         }
-        // LuaM-end
+        // SCM-end
 
         Log.Info($"Saving {entityDataList.Count} items to database for box {boxComp.BoxId}");
 
@@ -476,7 +476,7 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
         // Delete the physical box
         QueueDel(boxEntity);
 
-        ConsolePopup(player, Loc.GetString("safety-deposit-popup-stored")); // LuaM: localized
+        ConsolePopup(player, Loc.GetString("safety-deposit-popup-stored")); // SCM: localized
         PlayConfirmSound(consoleUid, component);
 
         _adminLogger.Add(LogType.Action, LogImpact.Medium,
@@ -553,7 +553,7 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
 
         if (box == null)
         {
-            ConsolePopup(player, Loc.GetString("safety-deposit-popup-not-found")); // LuaM: localized
+            ConsolePopup(player, Loc.GetString("safety-deposit-popup-not-found")); // SCM: localized
             PlayDenySound(consoleUid, component);
             return;
         }
@@ -561,7 +561,7 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
         // Verify ownership
         if (box.OwnerUserId != userId || box.CharacterIndex != characterIndex)
         {
-            ConsolePopup(player, Loc.GetString("safety-deposit-popup-not-owner")); // LuaM: localized
+            ConsolePopup(player, Loc.GetString("safety-deposit-popup-not-owner")); // SCM: localized
             PlayDenySound(consoleUid, component);
             return;
         }
@@ -574,7 +574,7 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
 
         if (!isLost)
         {
-            ConsolePopup(player, Loc.GetString("safety-deposit-popup-not-lost")); // LuaM: localized
+            ConsolePopup(player, Loc.GetString("safety-deposit-popup-not-lost")); // SCM: localized
             PlayDenySound(consoleUid, component);
             return;
         }
@@ -616,7 +616,7 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
             _transform.SetLocalRotation(boxEntity, Angle.Zero);
         }
 
-        ConsolePopup(player, Loc.GetString("safety-deposit-popup-reclaimed")); // LuaM: localized
+        ConsolePopup(player, Loc.GetString("safety-deposit-popup-reclaimed")); // SCM: localized
         PlayConfirmSound(consoleUid, component);
 
         _adminLogger.Add(LogType.Action, LogImpact.Medium,
@@ -659,14 +659,14 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
 
         if (box == null)
         {
-            ConsolePopup(player, Loc.GetString("safety-deposit-popup-not-found")); // LuaM: localized
+            ConsolePopup(player, Loc.GetString("safety-deposit-popup-not-found")); // SCM: localized
             PlayDenySound(consoleUid, component);
             return;
         }
 
         if (box.LastWithdrawn != null) // Check to make sure it isn't already deposited.
         {
-            ConsolePopup(player, Loc.GetString("safety-deposit-popup-already-withdrawn")); // LuaM: localized
+            ConsolePopup(player, Loc.GetString("safety-deposit-popup-already-withdrawn")); // SCM: localized
             PlayDenySound(consoleUid, component);
             return;
         }
@@ -676,7 +676,7 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
         // Verify ownership
         if (box.OwnerUserId != userId || box.CharacterIndex != characterIndex)
         {
-            ConsolePopup(player, Loc.GetString("safety-deposit-popup-not-owner")); // LuaM: localized
+            ConsolePopup(player, Loc.GetString("safety-deposit-popup-not-owner")); // SCM: localized
             PlayDenySound(consoleUid, component);
             return;
         }
@@ -704,23 +704,23 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
         {
             foreach (var itemData in box.Items)
             {
-                // LuaM-start
+                // SCM-start
                 if (string.IsNullOrWhiteSpace(itemData.EntityData))
                 {
                     Log.Warning($"Skipping empty item record {itemData.Id} in safety deposit box {boxId}");
                     continue;
                 }
-                // LuaM-end
+                // SCM-end
 
                 try
                 {
                     using var reader = new StringReader(itemData.EntityData);
                     // -- return тут выходил из всей выдачи: ящик уже выдан, а запись в базе не очищена, и его можно было забрать повторно
                     if (!_loader.TryLoadEntity(reader, "safety deposit box", out var entity))
-                        continue; // LuaM: return > continue
+                        continue; // SCM: return > continue
 
                     var itemEntity = entity.Value.Owner;
-                    ResetStoredDelays(itemEntity); // LuaM
+                    ResetStoredDelays(itemEntity); // SCM
                     // Mark item as having been stored in a deposit box
                     EnsureComp<SafetyDepositStoredComponent>(itemEntity);
 
@@ -749,7 +749,7 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
             _transform.SetLocalRotation(boxEntity, Angle.Zero);
         }
 
-        ConsolePopup(player, Loc.GetString("safety-deposit-popup-retrieved")); // LuaM: localized
+        ConsolePopup(player, Loc.GetString("safety-deposit-popup-retrieved")); // SCM: localized
         PlayConfirmSound(consoleUid, component);
 
         _adminLogger.Add(LogType.Action, LogImpact.Medium,
@@ -758,7 +758,7 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
         UpdateUI(consoleUid, component, player);
     }
 
-    // LuaM-start
+    // SCM-start
     // -- Задержки использования сохраняются абсолютным временем прошлого раунда, а время нового раунда начинается с нуля:
     // -- без сброса предмет и его действия оставались "на кулдауне" столько, сколько длился прошлый раунд
     private void ResetStoredDelays(EntityUid uid)
@@ -773,7 +773,7 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
         while (children.MoveNext(out var child))
             ResetStoredDelays(child);
     }
-    // LuaM-end
+    // SCM-end
 
     private void OnSlotChanged(EntityUid uid, SafetyDepositConsoleComponent component, ContainerModifiedMessage args)
     {

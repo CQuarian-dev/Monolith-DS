@@ -1,6 +1,6 @@
 using System.Numerics;
 using Content.Server._Mono.Cleanup;
-using Content.Server.Tabletop.Components; // LuaM
+using Content.Server.Tabletop.Components; // SCM
 using Content.Shared.GameTicking;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -31,10 +31,10 @@ namespace Content.Server.Tabletop
         private void InitializeMap()
         {
             SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);
-            SubscribeLocalEvent<MapRemovedEvent>(OnTabletopMapRemoved); // LuaM
+            SubscribeLocalEvent<MapRemovedEvent>(OnTabletopMapRemoved); // SCM
         }
 
-        // LuaM-start
+        // SCM-start
         private void OnTabletopMapRemoved(MapRemovedEvent ev)
         {
             if (ev.MapId != TabletopMap)
@@ -49,7 +49,7 @@ namespace Content.Server.Tabletop
                     CleanupSession(uid);
             }
         }
-        // LuaM-end
+        // SCM-end
 
         /// <summary>
         ///     Gets the next available position for a tabletop, and increments the tabletop count.
@@ -57,7 +57,7 @@ namespace Content.Server.Tabletop
         /// <returns></returns>
         private Vector2 GetNextTabletopPosition()
         {
-            return UlamSpiral(++_tabletops) * TabletopSeparation; // LuaM
+            return UlamSpiral(++_tabletops) * TabletopSeparation; // SCM
         }
 
         /// <summary>
@@ -71,7 +71,7 @@ namespace Content.Server.Tabletop
             var mapUid = _mapManager.CreateMap(out var tabletopMap);
             TabletopMap = tabletopMap;
             _tabletops = 0;
-            EnsureComp<CleanupImmuneComponent>(mapUid); // LuaM
+            EnsureComp<CleanupImmuneComponent>(mapUid); // SCM
 
             var mapComp = Comp<MapComponent>(mapUid);
 
@@ -87,7 +87,7 @@ namespace Content.Server.Tabletop
         /// <returns>The mapped 2D position for the scalar.</returns>
         private Vector2i UlamSpiral(int n)
         {
-            var k = (int)MathF.Ceiling((MathF.Sqrt(n) - 1) / 2); // LuaM
+            var k = (int)MathF.Ceiling((MathF.Sqrt(n) - 1) / 2); // SCM
             var t = 2 * k + 1;
             var m = (int)MathF.Pow(t, 2);
             t--;

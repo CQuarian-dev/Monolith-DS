@@ -1,13 +1,13 @@
-// LuaM-start
+// SCM-start
 using System.Collections.Generic;
 using System.Numerics;
-using Content.Client._LuaM.Console;
+using Content.Client._SCM.Console;
 using Robust.Client.GameStates;
 using Robust.Shared.GameStates;
 using Robust.Shared.Log;
 using Robust.Shared.Map;
 using Robust.Shared.Timing;
-// LuaM-end
+// SCM-end
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Prototypes;
@@ -19,7 +19,7 @@ public sealed class PvsCommandTest
 {
     private static readonly EntProtoId TestEnt = "MobHuman";
 
-    // LuaM-start
+    // SCM-start
     [TestCase(true)]
     [TestCase(false)]
     public async Task ImplicitMergeDistinguishesCascadeFromServerDeletion(bool cascade)
@@ -107,7 +107,7 @@ public sealed class PvsCommandTest
         });
         await pair.CleanReturnAsync();
     }
-    // LuaM-end
+    // SCM-end
 
     [Test]
     public async Task TestPvsCommands()

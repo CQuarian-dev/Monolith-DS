@@ -1,6 +1,6 @@
 using Content.Client.IconSmoothing;
 using Content.Shared._Mono.ShipRepair;
-using Content.Shared._LuaM.Vehicles.Components; // LuaM
+using Content.Shared._SCM.Vehicles.Components; // SCM
 using Content.Shared._Mono.ShipRepair.Components;
 using Content.Shared.DrawDepth;
 using Content.Shared.Maps;
@@ -50,7 +50,7 @@ public sealed partial class ShipRepairSystem : SharedShipRepairSystem
             if (_toolQuery.TryComp(hand.HeldEntity, out var tool) && tool.GhostRenderRadius > maxRange)
                 maxRange = tool.GhostRenderRadius;
 
-        // LuaM-start
+        // SCM-start
         var origin = player.Value;
         if (TryComp<VehicleOccupantComponent>(player, out var seat) && seat.Role == VehicleSeatRole.Driver &&
             TryComp<VehicleTurretComponent>(seat.Vehicle, out var turret) && turret.Manned &&
@@ -59,7 +59,7 @@ public sealed partial class ShipRepairSystem : SharedShipRepairSystem
             origin = seat.Vehicle;
             maxRange = MathF.Max(maxRange, mounted.GhostRenderRadius);
         }
-        // LuaM-end
+        // SCM-end
 
         if (maxRange <= 0f)
         {
@@ -69,7 +69,7 @@ public sealed partial class ShipRepairSystem : SharedShipRepairSystem
 
         _visibleGhosts.Clear();
 
-        var playerMapPos = _transform.GetMapCoordinates(origin); // LuaM
+        var playerMapPos = _transform.GetMapCoordinates(origin); // SCM
 
         // find all grids in range so it displays for nearby grids and not just our own
         var searchBox = Box2.CenteredAround(playerMapPos.Position, new Vector2(maxRange * 2, maxRange * 2));

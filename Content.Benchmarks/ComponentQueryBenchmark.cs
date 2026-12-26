@@ -6,11 +6,11 @@ using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Configs;
 using Content.IntegrationTests;
 using Content.IntegrationTests.Pair;
-using Content.IntegrationTests.Tests._NF; // LuaM
+using Content.IntegrationTests.Tests._NF; // SCM
 using Content.Shared.Clothing.Components;
 using Content.Shared.Doors.Components;
 using Content.Shared.Item;
-using Content.Shared.Maps; // LuaM
+using Content.Shared.Maps; // SCM
 using Robust.Shared;
 using Robust.Shared.Analyzers;
 using Robust.Shared.EntitySerialization;
@@ -18,7 +18,7 @@ using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Random;
-using Robust.UnitTesting.Pool; // LuaM
+using Robust.UnitTesting.Pool; // SCM
 
 namespace Content.Benchmarks;
 
@@ -41,15 +41,15 @@ public class ComponentQueryBenchmark
     [GlobalSetup]
     public void Setup()
     {
-#if !DEBUG // LuaM
+#if !DEBUG // SCM
         ProgramShared.PathOffset = "../../../../";
 #endif
         PoolManager.Startup(typeof(QueryBenchSystem).Assembly);
 
-        // LuaM-start
+        // SCM-start
         var context = new ExternalTestContext(nameof(ComponentQueryBenchmark), System.IO.TextWriter.Null);
         _pair = PoolManager.GetServerClient(testContext: context).GetAwaiter().GetResult();
-        // LuaM-end
+        // SCM-end
         _entMan = _pair.Server.ResolveDependency<IEntityManager>();
 
         _itemQuery = _entMan.GetEntityQuery<ItemComponent>();
@@ -59,7 +59,7 @@ public class ComponentQueryBenchmark
         _pair.Server.ResolveDependency<IRobustRandom>().SetSeed(42);
         _pair.Server.WaitPost(() =>
         {
-            var map = _pair.Server.ProtoMan.Index<GameMapPrototype>(FrontierConstants.Frontier).MapPath; // LuaM
+            var map = _pair.Server.ProtoMan.Index<GameMapPrototype>(FrontierConstants.Frontier).MapPath; // SCM
             var opts = DeserializationOptions.Default with {InitializeMaps = true};
             if (!_entMan.System<MapLoaderSystem>().TryLoadMap(map, out _, out _, opts))
                 throw new Exception("Map load failed");

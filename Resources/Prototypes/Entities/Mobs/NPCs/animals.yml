@@ -68,7 +68,7 @@
   - type: Tag
     tags:
     - VimPilot
-  - type: NightVision # LuaM edit start:
+  - type: NightVision # SCM edit start:
     relayOverlay: true
     goggleEffect: true
     viewCircleRadius: 880
@@ -76,15 +76,15 @@
     viewCircleSpacing: 1
     action: ActionToggleNightVision
     phosphorColor: "#986033"
-    lightingColor: "#ffffff52" #LuaM edit end.
-  - type: Destructible # LuaM
+    lightingColor: "#ffffff52" #SCM edit end.
+  - type: Destructible # SCM
     thresholds:
     - trigger:
         !type:DamageTypeTrigger
         damageType: Blunt
         damage: 400
       behaviors:
-      - !type:GibBehavior # LuaM
+      - !type:GibBehavior # SCM
         recursive: false
         gibContents: Skip
 
@@ -161,14 +161,14 @@
     rootTask:
       task: SimpleHostileCompound
   - type: ZombieImmune
-  - type: Destructible # LuaM
+  - type: Destructible # SCM
     thresholds:
     - trigger:
         !type:DamageTypeTrigger
         damageType: Blunt
         damage: 400
       behaviors:
-      - !type:GibBehavior # LuaM
+      - !type:GibBehavior # SCM
         recursive: false
         gibContents: Skip
 
@@ -198,14 +198,14 @@
   - type: Bloodstream
     bloodMaxVolume: 0.1
   - type: ZombieImmune
-  - type: Destructible # LuaM
+  - type: Destructible # SCM
     thresholds:
     - trigger:
         !type:DamageTypeTrigger
         damageType: Blunt
         damage: 400
       behaviors:
-      - !type:GibBehavior # LuaM
+      - !type:GibBehavior # SCM
         recursive: false
         gibContents: Skip
 
@@ -447,7 +447,7 @@
         damageType: Blunt
         damage: 10
       behaviors:
-      - !type:GibBehavior # LuaM
+      - !type:GibBehavior # SCM
         recursive: false
         gibContents: Skip
   - type: NonSpreaderZombie
@@ -643,7 +643,7 @@
         damageType: Blunt
         damage: 250
       behaviors:
-      - !type:GibBehavior # LuaM
+      - !type:GibBehavior # SCM
         recursive: false
         gibContents: Skip
   - type: FireVisuals
@@ -917,14 +917,14 @@
     bloodMaxVolume: 0.1
   - type: MobPrice
     price: 50
-  - type: Destructible # LuaM
+  - type: Destructible # SCM
     thresholds:
     - trigger:
         !type:DamageTypeTrigger
         damageType: Blunt
         damage: 400
       behaviors:
-      - !type:GibBehavior # LuaM
+      - !type:GibBehavior # SCM
         recursive: false
         gibContents: Skip
 
@@ -1430,7 +1430,44 @@
   # Shitmed Change End
   - type: Inventory
     templateId: monkey
-    speciesId: monkey
+    # SCM-start: no speciesId, so all clothes use the common sprite bent by the map
+    displacements:
+      jumpsuit:
+        sizeMaps:
+          32:
+            sprite: _SCM/Mobs/Species/Primate/displacement.rsi
+            state: jumpsuit
+      outerClothing:
+        sizeMaps:
+          32:
+            sprite: _SCM/Mobs/Species/Primate/displacement.rsi
+            state: outerClothing
+      hardsuit:
+        sizeMaps:
+          32:
+            sprite: _SCM/Mobs/Species/Primate/displacement.rsi
+            state: hardsuit
+      hardsuitHelmet:
+        sizeMaps:
+          32:
+            sprite: _SCM/Mobs/Species/Primate/displacement.rsi
+            state: hardsuitHelmet
+      belt:
+        sizeMaps:
+          32:
+            sprite: _SCM/Mobs/Species/Primate/displacement.rsi
+            state: storage
+      back:
+        sizeMaps:
+          32:
+            sprite: _SCM/Mobs/Species/Primate/displacement.rsi
+            state: storage
+      suitstorage:
+        sizeMaps:
+          32:
+            sprite: _SCM/Mobs/Species/Primate/displacement.rsi
+            state: storage
+    # SCM-end
   - type: Deathgasp
     prototype: MonkeyDeathgasp
   - type: Cuffable
@@ -1492,6 +1529,18 @@
   # Shitmed Change End
   - type: Carriable #DeltaV
   - type: Hands
+    # SCM-start
+    leftHandDisplacement:
+      sizeMaps:
+        32:
+          sprite: _SCM/Mobs/Species/Primate/displacement.rsi
+          state: inHandLeft
+    rightHandDisplacement:
+      sizeMaps:
+        32:
+          sprite: _SCM/Mobs/Species/Primate/displacement.rsi
+          state: inHandRight
+    # SCM-end
   - type: ComplexInteraction
   - type: GenericVisualizer
     visuals:
@@ -1740,15 +1789,37 @@
     - map: [ "horns" ]
       sprite: Mobs/Customization/reptilian_parts.rsi
       state: horns_short
+    # SCM-start: body parts under the clothes, as on the monkey
+    - map: [ "enum.HumanoidVisualLayers.Chest" ]
+    - map: [ "enum.HumanoidVisualLayers.Head" ]
+    - map: [ "enum.HumanoidVisualLayers.Snout" ]
+    - map: [ "enum.HumanoidVisualLayers.Eyes" ]
+    - map: [ "enum.HumanoidVisualLayers.RArm" ]
+    - map: [ "enum.HumanoidVisualLayers.LArm" ]
+    - map: [ "enum.HumanoidVisualLayers.RLeg" ]
+    - map: [ "enum.HumanoidVisualLayers.LLeg" ]
+    - map: [ "jumpsuit" ]
+    - map: [ "enum.HumanoidVisualLayers.LFoot" ]
+    - map: [ "enum.HumanoidVisualLayers.RFoot" ]
+    - map: [ "enum.HumanoidVisualLayers.LHand" ]
+    - map: [ "enum.HumanoidVisualLayers.RHand" ]
     - map: [ "enum.HumanoidVisualLayers.Handcuffs" ]
       color: "#ffffff"
       sprite: Objects/Misc/handcuffs.rsi
       state: body-overlay-2
       visible: false
     - map: [ "ears" ]
+    - map: [ "outerClothing" ]
+    - map: [ "eyes" ]
+    - map: [ "belt" ]
     - map: [ "id" ]
+    - map: [ "back" ]
     - map: [ "mask" ]
+    - map: [ "enum.HumanoidVisualLayers.HeadSide" ]
+    - map: [ "enum.HumanoidVisualLayers.HeadTop" ]
+    - map: [ "enum.HumanoidVisualLayers.Tail" ]
     - map: [ "head" ]
+    # SCM-end
     - map: [ "clownedon" ]
       sprite: "Effects/creampie.rsi"
       state: "creampie_human"
@@ -2041,14 +2112,14 @@
       Critical:
         dataset: MouseCritical
         speechChance: 1
-      # LuaM: Dead trigger removed
+      # SCM: Dead trigger removed
       Revived:
         dataset: MouseRevived
         speechChance: 1
       Examined:
         dataset: MouseExamined
         speechChance: 0.15
-  - type: NightVision # LuaM edit start:
+  - type: NightVision # SCM edit start:
     relayOverlay: true
     goggleEffect: true
     viewCircleRadius: 880
@@ -2056,15 +2127,15 @@
     viewCircleSpacing: 1
     action: ActionToggleNightVision
     phosphorColor: "#986033"
-    lightingColor: "#ffffff52" #LuaM edit end.
-  - type: Destructible # LuaM
+    lightingColor: "#ffffff52" #SCM edit end.
+  - type: Destructible # SCM
     thresholds:
     - trigger:
         !type:DamageTypeTrigger
         damageType: Blunt
         damage: 400
       behaviors:
-      - !type:GibBehavior # LuaM
+      - !type:GibBehavior # SCM
         recursive: false
         gibContents: Skip
 
@@ -2261,14 +2332,14 @@
   - type: Tag
     tags:
     - VimPilot
-  - type: Destructible # LuaM
+  - type: Destructible # SCM
     thresholds:
     - trigger:
         !type:DamageTypeTrigger
         damageType: Blunt
         damage: 400
       behaviors:
-      - !type:GibBehavior # LuaM
+      - !type:GibBehavior # SCM
         recursive: false
         gibContents: Skip
 
@@ -2321,14 +2392,14 @@
     interactSuccessSpawn: EffectHearts
   - type: Bloodstream
     bloodMaxVolume: 50
-  - type: Destructible # LuaM
+  - type: Destructible # SCM
     thresholds:
     - trigger:
         !type:DamageTypeTrigger
         damageType: Blunt
         damage: 400
       behaviors:
-      - !type:GibBehavior # LuaM
+      - !type:GibBehavior # SCM
         recursive: false
         gibContents: Skip
 
@@ -2393,14 +2464,14 @@
     - VimPilot
 
 # Would be cool to have some functionality for the parrot to be able to sit on stuff
-  - type: Destructible # LuaM
+  - type: Destructible # SCM
     thresholds:
     - trigger:
         !type:DamageTypeTrigger
         damageType: Blunt
         damage: 400
       behaviors:
-      - !type:GibBehavior # LuaM
+      - !type:GibBehavior # SCM
         recursive: false
         gibContents: Skip
 - type: entity
@@ -2477,14 +2548,14 @@
       - RadioSpeaker
       - VendingMachine
   # End Frontier
-  - type: Destructible # LuaM
+  - type: Destructible # SCM
     thresholds:
     - trigger:
         !type:DamageTypeTrigger
         damageType: Blunt
         damage: 400
       behaviors:
-      - !type:GibBehavior # LuaM
+      - !type:GibBehavior # SCM
         recursive: false
         gibContents: Skip
 
@@ -2679,14 +2750,14 @@
 
 # Code unique spider prototypes or combine them all into one spider and get a
 # random sprite state when you spawn it.
-  - type: Destructible # LuaM
+  - type: Destructible # SCM
     thresholds:
     - trigger:
         !type:DamageTypeTrigger
         damageType: Blunt
         damage: 400
       behaviors:
-      - !type:GibBehavior # LuaM
+      - !type:GibBehavior # SCM
         recursive: false
         gibContents: Skip
 - type: entity
@@ -2787,7 +2858,7 @@
       groups:
         Brute: -0.07
         Burn: -0.07
-  - type: NightVision # LuaM edit start:
+  - type: NightVision # SCM edit start:
     relayOverlay: true
     goggleEffect: true
     viewCircleRadius: 880
@@ -2795,7 +2866,7 @@
     viewCircleSpacing: 1
     action: ActionToggleNightVision
     phosphorColor: "#986033"
-    lightingColor: "#ffffff52" #LuaM edit end.
+    lightingColor: "#ffffff52" #SCM edit end.
 
 - type: entity
   parent: MobSpiderBase
@@ -3813,14 +3884,14 @@
   - type: FireVisuals
     sprite: Mobs/Effects/onfire.rsi
     normalState: Mouse_burning
-  - type: Destructible # LuaM
+  - type: Destructible # SCM
     thresholds:
     - trigger:
         !type:DamageTypeTrigger
         damageType: Blunt
         damage: 400
       behaviors:
-      - !type:GibBehavior # LuaM
+      - !type:GibBehavior # SCM
         recursive: false
         gibContents: Skip
 

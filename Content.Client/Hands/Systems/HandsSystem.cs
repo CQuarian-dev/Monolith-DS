@@ -6,6 +6,7 @@ using Content.Client.Examine;
 using Content.Client.Strip;
 using Content.Client.Verbs.UI;
 using Content.Shared.Body.Part; // Shitmed Change
+using Content.Shared.DisplacementMap; // SCM
 using Content.Shared.Hands;
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
@@ -67,7 +68,7 @@ namespace Content.Client.Hands.Systems
             if (args.Current is not HandsComponentState state)
                 return;
 
-            component.NextThrowTime = state.NextThrowTime; // LuaM
+            component.NextThrowTime = state.NextThrowTime; // SCM
 
             var handsModified = component.Hands.Count != state.Hands.Count;
             // we need to check that, even if we have the same amount, that the individual hands didn't change.
@@ -140,13 +141,13 @@ namespace Content.Client.Hands.Systems
 
         public override void DoDrop(EntityUid uid, Hand hand, bool doDropInteraction = true, HandsComponent? hands = null, bool log = true)
         {
-            var held = hand.HeldEntity; // LuaM
+            var held = hand.HeldEntity; // SCM
             base.DoDrop(uid, hand, doDropInteraction, hands, log);
 
-            if (TryComp(held, out SpriteComponent? sprite)) // LuaM: hand.HeldEntity > held, the hand is already empty here
+            if (TryComp(held, out SpriteComponent? sprite)) // SCM: hand.HeldEntity > held, the hand is already empty here
                 sprite.RenderOrder = EntityManager.CurrentTick.Value;
 
-            // LuaM-start
+            // SCM-start
             // -- Контейнер руки обнуляет угол без обновления цели интерполяции: у ножа там оставался угол броска,
             // -- и после сброса клиент доворачивал его по диагонали. Задаём обе цели текущими значениями
             if (held is { } dropped && TryComp(dropped, out TransformComponent? xform) && !TerminatingOrDeleted(dropped))
@@ -154,7 +155,7 @@ namespace Content.Client.Hands.Systems
                 xform.ActivelyLerping = false;
                 TransformSystem.SetLocalPositionRotation(dropped, xform.LocalPosition, xform.LocalRotation, xform);
             }
-            // LuaM-end
+            // SCM-end
         }
 
         public EntityUid? GetActiveHandEntity()
@@ -397,13 +398,23 @@ namespace Content.Client.Hands.Systems
                 _sprite.LayerSetData((uid, sprite), index, layerData);
 
                 //Add displacement maps
-                if (hand.Location == HandLocation.Left && handComp.LeftHandDisplacement is not null)
-                    _displacement.TryAddDisplacement(handComp.LeftHandDisplacement, (uid, sprite), index, key, revealedLayers);
-                else if (hand.Location == HandLocation.Right && handComp.RightHandDisplacement is not null)
-                    _displacement.TryAddDisplacement(handComp.RightHandDisplacement, (uid, sprite), index, key, revealedLayers);
-                //Fallback to default displacement map
-                else if (handComp.HandDisplacement is not null)
-                    _displacement.TryAddDisplacement(handComp.HandDisplacement, (uid, sprite), index, key, revealedLayers);
+                // SCM-start
+                var displacement = hand.Location switch
+                {
+                    HandLocation.Left => handComp.LeftHandDisplacement,
+                    HandLocation.Right => handComp.RightHandDisplacement,
+                    _ => null,
+                } ?? handComp.HandDisplacement;
+
+                if (displacement is null)
+                    continue;
+
+                // Glowing layers keep their glow.
+                if (sprite[index] is SpriteComponent.Layer { ShaderPrototype: { } shader } && shader == SpriteSystem.UnshadedId)
+                    displacement = new DisplacementData { SizeMaps = displacement.SizeMaps, ShaderOverride = "UnshadedDisplacement" };
+
+                _displacement.TryAddDisplacement(displacement, (uid, sprite), index, key, revealedLayers);
+                // SCM-end
             }
 
             RaiseLocalEvent(held, new HeldVisualsUpdatedEvent(uid, revealedLayers), true);

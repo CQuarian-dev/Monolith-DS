@@ -1,6 +1,6 @@
 using Content.Shared.Emag.Systems;
 using Content.Shared.Mind;
-using Content.Shared.Mind.Components; // LuaM
+using Content.Shared.Mind.Components; // SCM
 using Content.Shared.Popups;
 using Content.Shared.Silicons.Laws.Components;
 using Content.Shared.Stunnable;
@@ -83,7 +83,7 @@ public abstract partial class SharedSiliconLawSystem : EntitySystem
 
     }
 
-    protected virtual void RemoveSubvertedSiliconRole(MindRemovedMessage args) // LuaM
+    protected virtual void RemoveSubvertedSiliconRole(MindRemovedMessage args) // SCM
     {
 
     }

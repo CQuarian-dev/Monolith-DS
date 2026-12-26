@@ -1,0 +1,95 @@
+﻿ui-options-scm-effects-label = Effects
+ui-options-scm-glow = Glow
+ui-options-scm-glow-tooltip = Soft halo around lamps, screens, lasers and fire. Turn it off if the game lags.
+ui-options-scm-glow-intensity = Glow strength
+ui-options-scm-glow-streaks = Anamorphic streaks
+ui-options-scm-glow-streaks-tooltip = Horizontal streaks from the brightest lights, like in films.
+# SCM-start
+ui-options-scm-color-bleed = Color bleed
+ui-options-scm-color-bleed-tooltip = Bright displays and lamps cast a hint of color on nearby surfaces.
+ui-options-scm-soft-highlights = Soft highlights
+ui-options-scm-soft-highlights-tooltip = Preserves detail in bright lamps and screens when glow is strong.
+# SCM-end
+ui-options-scm-heat-haze = Heat haze
+ui-options-scm-heat-haze-tooltip = Shimmering air above fire, hot gas, firing thrusters and explosions. Turned off by Reduce motion of visual effects.
+ui-options-scm-shockwaves = Shockwaves
+ui-options-scm-shockwaves-tooltip = A ring of distortion spreading from explosions. Turned off by Reduce motion of visual effects.
+ui-options-scm-projectile-trails = Projectile trails
+ui-options-scm-projectile-trails-tooltip = A short fading trail behind bullets, bolts and thrown items.
+ui-options-scm-speed-blur = Space speed streaks
+ui-options-scm-speed-blur-tooltip = At high speed streaks of space dust rush past the ship. Turned off by Reduce motion of visual effects.
+ui-options-scm-damage-aberration = Damage aberration
+ui-options-scm-damage-aberration-tooltip = A short colour split at the screen edges when you are hurt or an EMP goes off nearby. Turned off by Reduce motion of visual effects.
+ui-options-scp-vignette = SCP vignette
+ui-options-scp-vignette-tooltip = Darkens the view progressively towards the edges. Works independently of "Vignette and grain".
+ui-options-scm-film-grain = Vignette and grain
+ui-options-scm-film-grain-tooltip = Slightly darker screen corners and faint film grain.
+# SCM-start
+ui-options-scm-film-tone = Midtone contrast
+ui-options-scm-film-tone-tooltip = Brings out the difference between light and dark details. Works with vignette and grain turned off.
+ui-options-scm-light-scattering = Light scattering
+ui-options-scm-light-scattering-tooltip = Adds a faint haze in the air around lamps.
+ui-options-scm-metal-floor-sheen = Metal floor sheen
+ui-options-scm-metal-floor-sheen-tooltip = Lamps cast colored highlights on metal floors.
+ui-options-scm-puddle-ripples = Puddle ripples
+ui-options-scm-puddle-ripples-tooltip = Gentle waves shade the liquid and distort reflections if enabled. Ripples stay still when "Reduce motion of visual effects" is enabled.
+# SCM-end
+ui-options-scm-puddle-reflections = Puddle reflections
+ui-options-scm-puddle-reflections-tooltip = Puddles reflect nearby standing creatures.
+ui-options-scm-dust-motes = Dust in light
+ui-options-scm-dust-motes-tooltip = Slowly drifting dust where lamps shine brightly. Turned off by Reduce motion of visual effects.
+ui-options-scm-entity-shadows = Creature shadows
+ui-options-scm-entity-shadows-tooltip = Soft shadows under creatures, cast by nearby lamps and by the sun on planets.
+ui-options-scm-blood-effects = Blood splatter
+ui-options-scm-blood-effects-tooltip = Sprays from wounds, stains on walls and puddles on the floor. Floor stains are seen by everyone; this only hides the sprays and wall stains.
+ui-options-scm-laser-effects = Laser effects
+ui-options-scm-laser-effects-tooltip = Glow along the beam, a flash of light and sparks where it hits.
+ui-options-scm-thruster-effects = Thruster flames
+ui-options-scm-thruster-effects-tooltip = A bright flickering flame in the exhaust colour of firing thrusters.
+ui-options-scm-hit-flash = Hit flash
+ui-options-scm-hit-flash-tooltip = When damaged, a creature briefly glows red instead of turning red. Walls and items flash the old way.
+ui-options-scm-shader-fire = Live fire
+ui-options-scm-shader-fire-tooltip = Animate burning gas with temperature-dependent colours. Turn off to restore the original gas fire animation.
+ui-options-scm-puddle-flames = Puddle flames
+ui-options-scm-puddle-flames-tooltip = Draw flickering flames over burning liquids. Turn off to restore the original animated sprites.
+ui-options-scm-contact-shadows = Object contact shadows
+ui-options-scm-contact-shadows-tooltip = Soft shadows beneath furniture, machinery and items on the floor.
+ui-options-scm-item-glow = Item glow
+ui-options-scm-item-glow-tooltip = Colored halos around luminous details on items and machinery. Works even when global glow is off.
+
+# SCM-start
+ui-options-scm-ambient-occlusion = Ambient occlusion
+ui-options-scm-glow-summary = adds a halo around bright lights
+ui-options-scm-glow-intensity-summary = adjusts halo brightness
+ui-options-scm-glow-streaks-summary = stretch bright lights into horizontal streaks
+ui-options-scm-color-bleed-summary = tints surfaces near lamps and screens
+ui-options-scm-soft-highlights-summary = preserve detail in bright light
+ui-options-scm-item-glow-summary = adds halos around indicators and luminous parts
+ui-options-scm-heat-haze-summary = distorts the view above fire and thrusters
+ui-options-scm-shockwaves-summary = send a ring of distortion out from explosions
+ui-options-scm-projectile-trails-summary = leave a fading trail behind bullets and thrown items
+ui-options-scm-speed-blur-summary = show dust rushing past the ship at high speed
+ui-options-scm-damage-aberration-summary = briefly splits colors after injury or an EMP
+ui-options-scm-vignette-summary = darkens the view toward the screen edges
+ui-options-scm-film-grain-summary = add fine grain and darken the corners
+ui-options-scm-film-tone-summary = brings out light and dark details
+ui-options-scm-dust-motes-summary = shows dust drifting through lamplight
+ui-options-scm-light-scattering-summary = adds a faint haze around lamps
+ui-options-scm-metal-floor-sheen-summary = reflects the color of nearby lamps
+ui-options-scm-puddle-reflections-summary = show nearby creatures reflected in puddles
+ui-options-scm-puddle-ripples-summary = make liquid surfaces and reflections ripple gently
+ui-options-scm-entity-shadows-summary = follow the direction of lamps and sunlight
+ui-options-scm-ambient-occlusion-summary = shades the floor along walls and in corners
+ui-options-scm-contact-shadows-summary = add shadows under furniture, machinery and items
+ui-options-scm-blood-effects-summary = shows blood sprays and stains on walls
+ui-options-scm-laser-effects-summary = add beam glow and sparks on impact
+ui-options-scm-thruster-effects-summary = show flickering exhaust from active thrusters
+ui-options-scm-hit-flash-summary = briefly lights up injured creatures in red
+ui-options-scm-shader-fire-summary = changes flame color with gas temperature
+ui-options-scm-puddle-flames-summary = flicker at varying heights over burning puddles
+# SCM-end
+
+ui-options-filter-label = Scaling filter
+ui-options-filter-tooltip = When stretching the view to a fractional scale, Nearest keeps pixel edges sharp and Bilinear smooths them. Integer scaling always uses Nearest.
+ui-options-filter-nearest = Nearest (no smoothing)
+ui-options-filter-bilinear = Bilinear (smoothed)

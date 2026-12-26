@@ -1,6 +1,6 @@
 using System.Numerics;
 using Content.Shared._Mono.PersonalShield;
-using Content.Shared._LuaM.Vehicles.Components; // LuaM
+using Content.Shared._SCM.Vehicles.Components; // SCM
 using Content.Shared.Inventory;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
@@ -71,11 +71,11 @@ public sealed partial class PersonalShieldOverlay : Overlay
             if (shield.Runtime.Form <= 0f && shield.Runtime.Shatter <= 0f)
                 continue;
 
-            // LuaM-start
+            // SCM-start
             EntityUid? wearer = uid;
             if (!shield.VehicleMounted && !_inventory.TryGetContainingEntity(uid, out wearer))
                 continue;
-            // LuaM-end
+            // SCM-end
 
             if (!_entManager.TryGetComponent(wearer, out SpriteComponent? sprite) || !sprite.Visible)
                 continue;
@@ -86,11 +86,11 @@ public sealed partial class PersonalShieldOverlay : Overlay
             if (!TryGetHitboxSize(wearer.Value, sprite, out var extents))
                 continue;
 
-            // LuaM-start
+            // SCM-start
             // Круглая оболочка накрывает ствол даже при развороте башни поперёк корпуса.
             if (shield.VehicleMounted)
                 extents = new Vector2(MathF.Max(extents.X, extents.Y));
-            // LuaM-end
+            // SCM-end
             var size = extents * shield.Visuals.Scale;
 
             var shader = GetShader(uid);
@@ -101,12 +101,12 @@ public sealed partial class PersonalShieldOverlay : Overlay
             brightness += MathF.Max(1f - brightness, 0f) * flare;
 
             shader.SetParameter("progress", GetProgress(shield));
-            // LuaM-start
+            // SCM-start
             var color = shield.VehicleMounted && _entManager.TryGetComponent(uid, out VehiclePaintComponent? paint)
                 ? paint.Tint.WithAlpha(shield.Visuals.Color.A)
                 : shield.Visuals.Color;
             shader.SetParameter("skin_color", color);
-            // LuaM-end
+            // SCM-end
             shader.SetParameter("brightness", shield.Visuals.Brightness * brightness);
             shader.SetParameter("pixel_grid", shield.Visuals.PixelGrid);
             shader.SetParameter("hex_density", shield.Visuals.HexDensity);
@@ -123,10 +123,10 @@ public sealed partial class PersonalShieldOverlay : Overlay
             handle.UseShader(shader);
 
             var worldPos = _transform.GetWorldPosition(xform);
-            // LuaM-start
+            // SCM-start
             if (shield.VehicleMounted)
                 worldPos += _transform.GetWorldRotation(xform).RotateVec(sprite.Offset);
-            // LuaM-end
+            // SCM-end
             handle.SetTransform(Matrix3x2.Multiply(counterRot, Matrix3Helpers.CreateTranslation(worldPos)));
             handle.DrawTextureRect(Texture.White, Box2.CenteredAround(Vector2.Zero, size));
         }

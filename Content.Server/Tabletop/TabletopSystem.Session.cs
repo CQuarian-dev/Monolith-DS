@@ -55,10 +55,10 @@ namespace Content.Server.Tabletop
 
             foreach (var euid in session.Entities)
             {
-                // LuaM-start
+                // SCM-start
                 if (!TerminatingOrDeleted(euid))
                     QueueDel(euid);
-                // LuaM-end
+                // SCM-end
             }
 
             tabletop.Session = null;
@@ -122,10 +122,10 @@ namespace Content.Server.Tabletop
             session.Entities.Remove(data.Camera);
 
             // Deleting the view subscriber automatically cleans up subscriptions, no need to do anything else.
-            // LuaM-start
+            // SCM-start
             if (!TerminatingOrDeleted(data.Camera))
                 QueueDel(data.Camera);
-            // LuaM-end
+            // SCM-end
         }
 
         /// <summary>

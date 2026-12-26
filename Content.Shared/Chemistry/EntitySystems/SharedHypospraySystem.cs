@@ -1,8 +1,8 @@
-// LuaM-start
+// SCM-start
 using System.Diagnostics.CodeAnalysis;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.DoAfter;
-// LuaM-end
+// SCM-end
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Timing;
 using Content.Shared.Verbs;
@@ -14,10 +14,10 @@ namespace Content.Shared.Chemistry.EntitySystems;
 
 public abstract partial class SharedHypospraySystem : EntitySystem
 {
-    // LuaM-start
+    // SCM-start
     [Dependency] private ItemSlotsSystem _slots = default!;
     [Dependency] protected SharedDoAfterSystem _doAfter = default!;
-    // LuaM-end
+    // SCM-end
     [Dependency] protected UseDelaySystem _useDelay = default!;
     [Dependency] protected SharedPopupSystem _popup = default!;
     [Dependency] protected SharedSolutionContainerSystem _solutionContainers = default!;
@@ -29,7 +29,7 @@ public abstract partial class SharedHypospraySystem : EntitySystem
         SubscribeLocalEvent<HyposprayComponent, GetVerbsEvent<AlternativeVerb>>(AddToggleModeVerb);
     }
 
-    // LuaM-start
+    // SCM-start
     public bool TryGetSolution(Entity<HyposprayComponent> entity,
         [NotNullWhen(true)] out Entity<SolutionComponent>? soln,
         [NotNullWhen(true)] out Solution? solution)
@@ -79,7 +79,7 @@ public abstract partial class SharedHypospraySystem : EntitySystem
             });
         }
     }
-    // LuaM-end
+    // SCM-end
 
     // <summary>
     // Uses the OnlyMobs field as a check to implement the ability
@@ -88,14 +88,14 @@ public abstract partial class SharedHypospraySystem : EntitySystem
     // </summary>
     private void AddToggleModeVerb(Entity<HyposprayComponent> entity, ref GetVerbsEvent<AlternativeVerb> args)
     {
-        // LuaM-start
+        // SCM-start
         if (!args.CanAccess || !args.CanInteract || args.Hands == null)
             return;
 
         AddDoseVerbs(entity, ref args);
         if (entity.Comp.InjectOnly)
             return;
-        // LuaM-end
+        // SCM-end
 
         var (_, component) = entity;
         var user = args.User;

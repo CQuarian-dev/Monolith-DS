@@ -31,7 +31,7 @@ public abstract partial class SharedAiRemoteControlSystem : EntitySystem
             return;
 
         if (remoteComp?.AiHolder == null
-            || !_stationAiSystem.TryGetCore(remoteComp.AiHolder.Value, out var stationAiCore, requireEye: false)) // LuaM
+            || !_stationAiSystem.TryGetCore(remoteComp.AiHolder.Value, out var stationAiCore, requireEye: false)) // SCM
             return;
 
         if (remoteComp.LinkedMind == null)
@@ -44,7 +44,7 @@ public abstract partial class SharedAiRemoteControlSystem : EntitySystem
 
         _mind.TransferTo(remoteComp.LinkedMind.Value, remoteComp.AiHolder);
 
-        // LuaM-start
+        // SCM-start
         remoteComp.AiHolder = null;
         remoteComp.LinkedMind = null;
 
@@ -56,7 +56,7 @@ public abstract partial class SharedAiRemoteControlSystem : EntitySystem
         if (!TerminatingOrDeleted(entity) && stationAiCore.Comp?.RemoteEntity is { } eye &&
             TryComp(entity, out TransformComponent? xform))
             _xformSystem.SetCoordinates(eye, xform.Coordinates);
-        // LuaM-end
+        // SCM-end
     }
 }
 

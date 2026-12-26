@@ -111,7 +111,7 @@ public abstract partial class SharedCorticalBorerSystem : EntitySystem
         if (ent.Comp.Host is not { } host)
             return false;
 
-        // LuaM-start
+        // SCM-start
         // Entity deletion handles container removal. Only clear the surviving host's infestation.
         if (TerminatingOrDeleted(uid))
         {
@@ -122,7 +122,7 @@ public abstract partial class SharedCorticalBorerSystem : EntitySystem
             comp.Host = null;
             return false;
         }
-        // LuaM-end
+        // SCM-end
 
         // Make sure they get out of the host
         if (!_container.TryRemoveFromContainer(uid))

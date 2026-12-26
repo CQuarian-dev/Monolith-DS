@@ -26,7 +26,7 @@ namespace Content.Client.Tabletop
         [Dependency] private IInputManager _inputManager = default!;
         [Dependency] private IUserInterfaceManager _uiManger = default!;
         [Dependency] private IPlayerManager _playerManager = default!;
-        [Dependency] private IClientGameTiming _gameTiming = default!; // LuaM
+        [Dependency] private IClientGameTiming _gameTiming = default!; // SCM
         [Dependency] private AppearanceSystem _appearance = default!;
         [Dependency] private SharedTransformSystem _transformSystem = default!;
         [Dependency] private SpriteSystem _sprite = default!;
@@ -40,20 +40,20 @@ namespace Content.Client.Tabletop
         private DefaultWindow? _window; // Current open tabletop window (only allow one at a time)
         private EntityUid? _table; // The table entity of the currently open game session
 
-        // LuaM-start
+        // SCM-start
         private static readonly TimeSpan ReleaseHoldTime = TimeSpan.FromSeconds(1);
         private EntityUid? _releasedEntity;
         private EntityUid _releasedParent;
         private Vector2 _releasedPosition;
         private GameTick _releasedTick;
         private TimeSpan _releasedUntil;
-        // LuaM-end
+        // SCM-end
 
         public override void Initialize()
         {
             base.Initialize();
             UpdatesOutsidePrediction = true;
-            UpdatesAfter.Add(typeof(TransformSystem)); // LuaM
+            UpdatesAfter.Add(typeof(TransformSystem)); // SCM
 
             CommandBinds.Builder
                 .Bind(EngineKeyFunctions.Use, new PointerInputCmdHandler(OnUse, false, true))
@@ -87,7 +87,7 @@ namespace Content.Client.Tabletop
                 return;
             }
 
-            UpdateReleased(); // LuaM
+            UpdateReleased(); // SCM
 
             // If no entity is being dragged or no viewport is clicked, return
             if (_draggedEntity == null || _viewport == null) return;
@@ -115,11 +115,11 @@ namespace Content.Client.Tabletop
             if (clampedCoords.Equals(MapCoordinates.Nullspace)) return;
 
             // Move the entity locally every update
-            // LuaM-start: -- SetWorldPosition на клиенте запускает интерполяцию к точке, фигура дёргалась и потом уезжала к старой цели
+            // SCM-start: -- SetWorldPosition на клиенте запускает интерполяцию к точке, фигура дёргалась и потом уезжала к старой цели
             var draggedXform = Transform(_draggedEntity.Value);
             var localPosition = Vector2.Transform(clampedCoords.Position, _transformSystem.GetInvWorldMatrix(draggedXform.ParentUid));
             _transformSystem.SetLocalPositionNoLerp(_draggedEntity.Value, localPosition, draggedXform);
-            // LuaM-end
+            // SCM-end
 
             // Increment total time passed
             _timePassed += frameTime;
@@ -140,11 +140,11 @@ namespace Content.Client.Tabletop
         /// </summary>
         private void OnTabletopPlay(TabletopPlayEvent msg)
         {
-            // LuaM-start
+            // SCM-start
             // A session opened and closed in one tick never publishes its camera to PVS.
             if (!TryGetEntity(msg.CameraUid, out var camera) || !TryGetEntity(msg.TableUid, out var table))
                 return;
-            // LuaM-end
+            // SCM-end
 
             if (!TryComp<EyeComponent>(camera, out var eyeComponent))
             {
@@ -153,7 +153,7 @@ namespace Content.Client.Tabletop
                 return;
             }
 
-            // LuaM-start
+            // SCM-start
             // The server already closed the old session. A late stop event could close the new one.
             if (_window != null)
             {
@@ -164,7 +164,7 @@ namespace Content.Client.Tabletop
             }
 
             _table = table;
-            // LuaM-end
+            // SCM-end
 
             // Create a window to contain the viewport
             _window = new TabletopWindow(eyeComponent.Eye, (msg.Size.X, msg.Size.Y))
@@ -185,7 +185,7 @@ namespace Content.Client.Tabletop
             }
 
             StopDragging();
-            _releasedEntity = null; // LuaM
+            _releasedEntity = null; // SCM
             _window = null;
         }
 
@@ -276,7 +276,7 @@ namespace Content.Client.Tabletop
         {
             RaisePredictiveEvent(new TabletopDraggingPlayerChangedEvent(GetNetEntity(draggedEntity), true));
 
-            _releasedEntity = null; // LuaM
+            _releasedEntity = null; // SCM
             _draggedEntity = draggedEntity;
             _viewport = viewport;
         }
@@ -293,21 +293,21 @@ namespace Content.Client.Tabletop
                 RaisePredictiveEvent(new TabletopMoveEvent(GetNetEntity(_draggedEntity.Value), Transforms.GetMapCoordinates(_draggedEntity.Value), GetNetEntity(_table!.Value)));
                 RaisePredictiveEvent(new TabletopDraggingPlayerChangedEvent(GetNetEntity(_draggedEntity.Value), false));
 
-                // LuaM-start
+                // SCM-start
                 var xform = Transform(_draggedEntity.Value);
                 _releasedEntity = _draggedEntity;
                 _releasedParent = xform.ParentUid;
                 _releasedPosition = xform.LocalPosition;
                 _releasedTick = _gameTiming.CurTick;
                 _releasedUntil = _gameTiming.RealTime + ReleaseHoldTime;
-                // LuaM-end
+                // SCM-end
             }
 
             _draggedEntity = null;
             _viewport = null;
         }
 
-        // LuaM-start
+        // SCM-start
         private void UpdateReleased()
         {
             if (_releasedEntity is not { } released)
@@ -332,7 +332,7 @@ namespace Content.Client.Tabletop
 
             _transformSystem.SetLocalPositionNoLerp(released, _releasedPosition, xform);
         }
-        // LuaM-end
+        // SCM-end
 
         /// <summary>
         /// Clamps coordinates within a viewport. ONLY WORKS FOR 90 DEGREE ROTATIONS!

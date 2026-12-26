@@ -1,9 +1,9 @@
-// LuaM-start
+// SCM-start
 using System.Linq;
-using Content.Client._LuaM.Console;
+using Content.Client._SCM.Console;
 using Robust.Client.Console;
 using Robust.Shared.Utility;
-// LuaM-end
+// SCM-end
 using Robust.Shared.Exceptions;
 
 namespace Content.IntegrationTests.Tests
@@ -11,7 +11,7 @@ namespace Content.IntegrationTests.Tests
     [TestFixture]
     public sealed class StartTest
     {
-        // LuaM-start
+        // SCM-start
         [Test]
         public async Task ClientErrorBufferKeepsLastFiftyWithSyncContext()
         {
@@ -33,7 +33,7 @@ namespace Content.IntegrationTests.Tests
             });
             await pair.CleanReturnAsync();
         }
-        // LuaM-end
+        // SCM-end
 
         /// <summary>
         ///     Test that the server, and client start, and stop.

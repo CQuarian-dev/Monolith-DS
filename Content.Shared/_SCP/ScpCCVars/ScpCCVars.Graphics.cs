@@ -5,10 +5,10 @@ namespace Content.Shared._Scp.ScpCCVars;
 [CVarDefs]
 public sealed partial class ScpCCVars
 {
-    // LuaM-start
+    // SCM-start
     public static readonly CVarDef<bool> VignetteEnabled =
         CVarDef.Create("scp.vignette", true, CVar.CLIENTONLY | CVar.ARCHIVE);
-    // LuaM-end
+    // SCM-end
 
     /**
      * Shader

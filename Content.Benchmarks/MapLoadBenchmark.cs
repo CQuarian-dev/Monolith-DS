@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 using BenchmarkDotNet.Attributes;
 using Content.IntegrationTests;
 using Content.IntegrationTests.Pair;
-using Content.IntegrationTests.Tests._NF; // LuaM
+using Content.IntegrationTests.Tests._NF; // SCM
 using Content.Shared.Maps;
 using Robust.Shared;
 using Robust.Shared.Analyzers;
@@ -14,7 +14,7 @@ using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
-using Robust.UnitTesting.Pool; // LuaM
+using Robust.UnitTesting.Pool; // SCM
 
 namespace Content.Benchmarks;
 
@@ -28,15 +28,15 @@ public class MapLoadBenchmark
     [GlobalSetup]
     public void Setup()
     {
-#if !DEBUG // LuaM
+#if !DEBUG // SCM
         ProgramShared.PathOffset = "../../../../";
 #endif
         PoolManager.Startup();
 
-        // LuaM-start
+        // SCM-start
         var context = new ExternalTestContext(nameof(MapLoadBenchmark), System.IO.TextWriter.Null);
         _pair = PoolManager.GetServerClient(testContext: context).GetAwaiter().GetResult();
-        // LuaM-end
+        // SCM-end
         var server = _pair.Server;
 
         Paths = server.ResolveDependency<IPrototypeManager>()
@@ -54,10 +54,10 @@ public class MapLoadBenchmark
         PoolManager.Shutdown();
     }
 
-    // LuaM-start
+    // SCM-start
     public static readonly string[] MapsSource =
         ["Empty", "Dev", "MeteorArena", .. FrontierConstants.GameMapPrototypes];
-    // LuaM-end
+    // SCM-end
 
     [ParamsSource(nameof(MapsSource))]
     public string Map;

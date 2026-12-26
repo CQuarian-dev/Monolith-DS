@@ -1,7 +1,7 @@
 #nullable enable
 using System.Linq;
 using Content.Server.GameTicking;
-// LuaM-start
+// SCM-start
 using Content.Shared._CorvaxNext.Silicons.Borgs;
 using Content.Server.Power.Components;
 using Content.Server.Roles;
@@ -12,7 +12,7 @@ using Content.Shared.Power;
 using Content.Shared.Roles;
 using Content.Shared.Silicons.StationAi;
 using Robust.Shared.Containers;
-// LuaM-end
+// SCM-end
 using Content.Shared.Ghost;
 using Content.Shared.Mind;
 using Content.Shared.Players;
@@ -27,7 +27,7 @@ namespace Content.IntegrationTests.Tests.Minds;
 // Tests various scenarios where an entity that is associated with a player's mind is deleted.
 public sealed partial class MindTests
 {
-    // LuaM-start
+    // SCM-start
     [Test]
     public async Task EscapeObjectiveAfterBodyDeletion()
     {
@@ -169,7 +169,7 @@ public sealed partial class MindTests
         });
         await pair.CleanReturnAsync();
     }
-    // LuaM-end
+    // SCM-end
 
     // This test will do the following:
     // - spawn a  player

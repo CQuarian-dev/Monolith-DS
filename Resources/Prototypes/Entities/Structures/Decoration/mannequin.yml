@@ -13,16 +13,16 @@
     - map: [ "mannequin" ]
       sprite: Structures/Decoration/mannequin.rsi
       state: mannequin
-    - map: [ "finger" ] # LuaM
+    - map: [ "finger" ] # SCM
     - map: [ "jumpsuit" ]
     - map: [ "outerClothing" ]
     - map: [ "eyes" ]
-    - map: [ "necklace" ] # LuaM
+    - map: [ "necklace" ] # SCM
     - map: [ "neck" ]
     - map: [ "back" ]
     - map: [ "mask" ]
-    - map: [ "watches" ] # LuaM
-    - map: [ "hairpin" ] # LuaM
+    - map: [ "watches" ] # SCM
+    - map: [ "hairpin" ] # SCM
     - map: [ "head" ]
   - type: Rotatable
   - type: Fixtures
@@ -90,7 +90,7 @@
         showEnts: False
         occludes: False
         ent: null
-      # LuaM-start
+      # SCM-start
       finger: !type:ContainerSlot
         showEnts: False
         occludes: False
@@ -107,6 +107,6 @@
         showEnts: False
         occludes: False
         ent: null
-      # LuaM-end
+      # SCM-end
   - type: Inventory
     templateId: mannequin

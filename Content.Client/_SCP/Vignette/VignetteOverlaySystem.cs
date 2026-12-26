@@ -1,6 +1,6 @@
-using Content.Shared._Scp.ScpCCVars; // LuaM
+using Content.Shared._Scp.ScpCCVars; // SCM
 using Robust.Client.Graphics;
-using Robust.Shared.Configuration; // LuaM
+using Robust.Shared.Configuration; // SCM
 using Robust.Shared.Player;
 
 namespace Content.Client._Scp.Vignette;
@@ -9,7 +9,7 @@ namespace Content.Client._Scp.Vignette;
 public sealed partial class VignetteOverlaySystem : EntitySystem
 {
     [Dependency] private IOverlayManager _overlayManager = default!;
-    [Dependency] private IConfigurationManager _cfg = default!; // LuaM
+    [Dependency] private IConfigurationManager _cfg = default!; // SCM
 
     private VignetteOverlay _overlay = default!;
 
@@ -18,7 +18,7 @@ public sealed partial class VignetteOverlaySystem : EntitySystem
         base.Initialize();
 
         _overlay = new ();
-        Subs.CVar(_cfg, ScpCCVars.VignetteEnabled, enabled => _overlay.Enabled = enabled, true); // LuaM
+        Subs.CVar(_cfg, ScpCCVars.VignetteEnabled, enabled => _overlay.Enabled = enabled, true); // SCM
 
         SubscribeLocalEvent<LocalPlayerAttachedEvent>(OnPlayerAttached);
         SubscribeLocalEvent<LocalPlayerDetachedEvent>(OnPlayerDetached);
@@ -53,10 +53,10 @@ public sealed partial class VignetteOverlaySystem : EntitySystem
     public void RemoveOverlay()
     {
         if (_overlayManager.HasOverlay<VignetteOverlay>())
-            _overlayManager.RemoveOverlay(_overlay); // LuaM: AddOverlay > RemoveOverlay, the overlay was never removed
+            _overlayManager.RemoveOverlay(_overlay); // SCM: AddOverlay > RemoveOverlay, the overlay was never removed
     }
 
-    public void SetStrength(float strength) // LuaM
+    public void SetStrength(float strength) // SCM
     {
         _overlay.Strength = strength;
     }

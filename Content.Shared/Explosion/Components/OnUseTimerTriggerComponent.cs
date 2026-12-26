@@ -56,10 +56,10 @@ namespace Content.Shared.Explosion.Components
         #region GuidebookData
 
         [GuidebookData]
-        public float? ShortestDelayOption => DelayOptions is { Count: > 0 } ? DelayOptions.Min() : null; // LuaM
+        public float? ShortestDelayOption => DelayOptions is { Count: > 0 } ? DelayOptions.Min() : null; // SCM
 
         [GuidebookData]
-        public float? LongestDelayOption => DelayOptions is { Count: > 0 } ? DelayOptions.Max() : null; // LuaM
+        public float? LongestDelayOption => DelayOptions is { Count: > 0 } ? DelayOptions.Max() : null; // SCM
 
         #endregion GuidebookData
     }

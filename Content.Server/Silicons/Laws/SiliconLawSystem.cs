@@ -101,7 +101,7 @@ public sealed partial class SiliconLawSystem : SharedSiliconLawSystem
     {
         if (!ent.Comp.Subverted)
             return;
-        RemoveSubvertedSiliconRole(args); // LuaM
+        RemoveSubvertedSiliconRole(args); // SCM
     }
 
 
@@ -197,13 +197,13 @@ public sealed partial class SiliconLawSystem : SharedSiliconLawSystem
             _roles.MindAddRole(mindId, "MindRoleSubvertedSilicon", silent: true);
     }
 
-    // LuaM-start
+    // SCM-start
     protected override void RemoveSubvertedSiliconRole(MindRemovedMessage args)
     {
         base.RemoveSubvertedSiliconRole(args);
         _roles.MindRemoveRole<SubvertedSiliconRoleComponent>(args);
     }
-    // LuaM-end
+    // SCM-end
 
     public SiliconLawset GetLaws(EntityUid uid, SiliconLawBoundComponent? component = null)
     {

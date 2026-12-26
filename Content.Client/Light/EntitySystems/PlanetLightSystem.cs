@@ -1,4 +1,4 @@
-using Content.Client._LuaM.Graphics; // LuaM
+using Content.Client._SCM.Graphics; // SCM
 using Content.Shared.CCVar;
 using Robust.Client.Graphics;
 using Robust.Shared.Configuration;
@@ -27,13 +27,13 @@ public sealed partial class PlanetLightSystem : EntitySystem
             {
                 _overlayMan.AddOverlay(new AmbientOcclusionOverlay());
             }
-            // LuaM-start
+            // SCM-start
             else if (_overlayMan.TryGetOverlay<AmbientOcclusionOverlay>(out var overlay))
             {
                 _overlayMan.RemoveOverlay(overlay);
                 overlay.Dispose();
             }
-            // LuaM-end
+            // SCM-end
         }
     }
 
@@ -45,10 +45,10 @@ public sealed partial class PlanetLightSystem : EntitySystem
 
         SubscribeLocalEvent<GetClearColorEvent>(OnClearColor);
 
-        Subs.CVar(_cfgManager, CCVars.AmbientOcclusion, val => AmbientOcclusion = val, true); // LuaM
+        Subs.CVar(_cfgManager, CCVars.AmbientOcclusion, val => AmbientOcclusion = val, true); // SCM
 
         _overlayMan.AddOverlay(new BeforeLightTargetOverlay());
-        _overlayMan.AddOverlay(new FovSeamOverlay()); // LuaM
+        _overlayMan.AddOverlay(new FovSeamOverlay()); // SCM
         _overlayMan.AddOverlay(new RoofOverlay(EntityManager));
         _overlayMan.AddOverlay(new TileEmissionOverlay(EntityManager));
         _overlayMan.AddOverlay(new LightBlurOverlay());
@@ -64,9 +64,9 @@ public sealed partial class PlanetLightSystem : EntitySystem
     public override void Shutdown()
     {
         base.Shutdown();
-        AmbientOcclusion = false; // LuaM
+        AmbientOcclusion = false; // SCM
         _overlayMan.RemoveOverlay<BeforeLightTargetOverlay>();
-        _overlayMan.RemoveOverlay<FovSeamOverlay>(); // LuaM
+        _overlayMan.RemoveOverlay<FovSeamOverlay>(); // SCM
         _overlayMan.RemoveOverlay<RoofOverlay>();
         _overlayMan.RemoveOverlay<TileEmissionOverlay>();
         _overlayMan.RemoveOverlay<LightBlurOverlay>();

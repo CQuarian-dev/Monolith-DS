@@ -1,4 +1,4 @@
-// LuaM-start
+// SCM-start
 using System.IO;
 using System.Text;
 using Content.Client.Guidebook;
@@ -7,7 +7,7 @@ using Content.Server.Administration.Managers;
 using Robust.Server.Console;
 using Robust.Shared.Log;
 using Robust.Shared.Network;
-// LuaM-end
+// SCM-end
 using Content.Shared.Tag;
 using Robust.Client.Upload.Commands;
 using Robust.Shared.GameObjects;
@@ -23,7 +23,7 @@ public sealed class PrototypeUploadTest
     public const string IdC = $"{IdA}Abstract";
     public const string IdD = $"{IdA}UploadedParent";
 
-    // LuaM-start
+    // SCM-start
     private const string LocalizedId = "HardpointUniversalSuperheavy";
     private const string Child = $"{IdB}Child";
 
@@ -62,7 +62,7 @@ public sealed class PrototypeUploadTest
           id: {IdB}
           localizationId: ent-{LocalizedId}
         """;
-    // LuaM-end
+    // SCM-end
 
     [Test]
     [TestOf(typeof(LoadPrototypeCommand))]
@@ -82,11 +82,11 @@ public sealed class PrototypeUploadTest
         Assert.That(!pair.Client.ProtoMan.TryIndex<EntityPrototype>(IdC, out _));
         Assert.That(!pair.Client.ProtoMan.TryIndex<EntityPrototype>(IdD, out _));
 
-        // LuaM-start
+        // SCM-start
         var audit = await Upload(pair, File, "accepted");
         Assert.That(audit, Does.Contain($"entity:{IdA}"));
         Assert.That(audit, Does.Contain($"entity:{IdD}"));
-        // LuaM-end
+        // SCM-end
 
         Assert.That(pair.Server.ProtoMan.TryIndex<EntityPrototype>(IdA, out var sProtoA));
         Assert.That(pair.Server.ProtoMan.TryIndex<EntityPrototype>(IdB, out var sProtoB));
@@ -114,7 +114,7 @@ public sealed class PrototypeUploadTest
             Assert.That(cProtoD!.TryComp<TagComponent>(out _, cCompFact), Is.True);
         });
 
-        // LuaM-start
+        // SCM-start
         // Warm both caches before changing only the parent to use an existing Fluent message.
         await pair.Server.WaitAssertion(() => CheckNames(pair.Server.ProtoMan, false));
         await pair.Client.WaitAssertion(() =>
@@ -148,12 +148,12 @@ public sealed class PrototypeUploadTest
             var guide = pair.Client.System<GuidebookDataSystem>();
             Assert.That(guide.TryGetValue(Child, "Firelock", "PressureThreshold", out _), Is.False);
         });
-        // LuaM-end
+        // SCM-end
 
         await pair.CleanReturnAsync();
     }
 
-    // LuaM-start
+    // SCM-start
     private static void CheckNames(IPrototypeManager prototypes, bool edited)
     {
         var localized = prototypes.Index<EntityPrototype>(LocalizedId);
@@ -218,5 +218,5 @@ public sealed class PrototypeUploadTest
             log.Level = level;
         }
     }
-    // LuaM-end
+    // SCM-end
 }

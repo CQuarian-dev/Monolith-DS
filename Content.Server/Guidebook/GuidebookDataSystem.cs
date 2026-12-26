@@ -40,13 +40,13 @@ public sealed partial class GuidebookDataSystem : EntitySystem
         if (!args.WasModified<EntityPrototype>())
             return;
 
-        // LuaM-start
+        // SCM-start
         // Keep a full rebuild for removals and reloads without a detailed change set.
         if (args.Removed?.ContainsKey(typeof(EntityPrototype)) != true &&
             args.ByType.TryGetValue(typeof(EntityPrototype), out var changes) &&
             changes.Modified.Count > 0 && !TouchesGuidebook(changes))
             return;
-        // LuaM-end
+        // SCM-end
 
         // The entity prototypes changed! Clear our cache and regather data
         RebuildDataCache();
@@ -56,7 +56,7 @@ public sealed partial class GuidebookDataSystem : EntitySystem
         RaiseNetworkEvent(ev);
     }
 
-    // LuaM-start
+    // SCM-start
     private bool TouchesGuidebook(PrototypesReloadedEventArgs.PrototypeChangeSet changes)
     {
         foreach (var (id, prototype) in changes.Modified)
@@ -74,7 +74,7 @@ public sealed partial class GuidebookDataSystem : EntitySystem
 
         return false;
     }
-    // LuaM-end
+    // SCM-end
 
     private void GatherData(ref GuidebookData cache)
     {

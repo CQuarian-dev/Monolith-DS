@@ -223,7 +223,7 @@ namespace Content.Shared.Chemistry.Reaction
             _audio.PlayPvs(reaction.Sound, soln);
         }
 
-        // LuaM-start
+        // SCM-start
         // Run one reaction and keep the candidates for the next iteration.
         private ReactionPrototype? ProcessReactions(Entity<SolutionComponent> soln, SortedSet<ReactionPrototype> reactions, ReactionMixerComponent? mixerComponent)
         {
@@ -244,7 +244,7 @@ namespace Content.Shared.Chemistry.Reaction
 
             return null;
         }
-        // LuaM-end
+        // SCM-end
 
         /// <summary>
         ///     Continually react a solution until no more reactions occur, with a volume constraint.
@@ -261,7 +261,7 @@ namespace Content.Shared.Chemistry.Reaction
 
             // Repeatedly attempt to perform reactions, ending when there are no more applicable reactions, or when we
             // exceed the iteration limit.
-            // LuaM-start
+            // SCM-start
             const int traceLength = 4;
             List<string>? recent = null;
             for (var i = 0; i < MaxReactionIterations; i++)
@@ -278,7 +278,7 @@ namespace Content.Shared.Chemistry.Reaction
             Log.Error($"Solution {ToPrettyString(soln.Owner)} reached {MaxReactionIterations} reaction loops. " +
                       $"Last reactions: {string.Join(" -> ", recent!)}. Temperature: {solution.Temperature:F2} K. " +
                       $"Contents ({solution.Contents.Count} total): {string.Join(", ", contents)}");
-            // LuaM-end
+            // SCM-end
         }
     }
 

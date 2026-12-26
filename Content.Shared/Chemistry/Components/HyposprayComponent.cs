@@ -12,7 +12,7 @@ public sealed partial class HyposprayComponent : Component
     [DataField]
     public string SolutionName = "hypospray";
 
-    // LuaM-start
+    // SCM-start
     [DataField]
     public string? VialSlot;
 
@@ -22,7 +22,7 @@ public sealed partial class HyposprayComponent : Component
     public DoAfterId? ActiveInjection;
 
     [AutoNetworkedField]
-    // LuaM-end
+    // SCM-end
     [DataField]
     [ViewVariables(VVAccess.ReadWrite)]
     public FixedPoint2 TransferAmount = FixedPoint2.New(5);

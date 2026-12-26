@@ -1,8 +1,8 @@
 ﻿using Content.Server.Atmos;
-// LuaM-start
+// SCM-start
 using Content.Server.Atmos.Components;
 using Content.Shared.Atmos.Components;
-// LuaM-end
+// SCM-end
 using Content.Server.Atmos.EntitySystems;
 using Content.Shared.Atmos;
 using Robust.Shared.GameObjects;
@@ -13,7 +13,7 @@ namespace Content.IntegrationTests.Tests.Atmos
     [TestOf(typeof(GasMixture))]
     public sealed class GasMixtureTest
     {
-        // LuaM-start
+        // SCM-start
         [TestCase(true)]
         [TestCase(false)]
         public async Task GasAnalyzerStopsWhenEndpointDeleted(bool deleteUser)
@@ -44,7 +44,7 @@ namespace Content.IntegrationTests.Tests.Atmos
             });
             await pair.CleanReturnAsync();
         }
-        // LuaM-end
+        // SCM-end
 
         [Test]
         public async Task TestMerge()

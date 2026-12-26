@@ -14,7 +14,7 @@
     snapCardinals: true
     layers:
     - state: control
-    - state: control_on # LuaM
+    - state: control_on # SCM
       map: ["enum.PowerDeviceVisualLayers.Powered"]
       visible: false
       shader: unshaded

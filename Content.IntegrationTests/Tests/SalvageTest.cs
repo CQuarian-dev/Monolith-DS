@@ -1,6 +1,6 @@
 using Content.Shared.CCVar;
 using Content.Shared.Salvage;
-using Content.Shared.Salvage.Fulton; // LuaM
+using Content.Shared.Salvage.Fulton; // SCM
 using Robust.Shared.Configuration;
 using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.GameObjects;
@@ -11,7 +11,7 @@ namespace Content.IntegrationTests.Tests;
 [TestFixture]
 public sealed class SalvageTest
 {
-    // LuaM-start
+    // SCM-start
     [Test]
     public async Task DeletingBeaconOnlyUnlinksItsFultons()
     {
@@ -33,7 +33,7 @@ public sealed class SalvageTest
         });
         await pair.CleanReturnAsync();
     }
-    // LuaM-end
+    // SCM-end
 
     /// <summary>
     /// Asserts that all salvage maps have been saved as grids and are loadable.

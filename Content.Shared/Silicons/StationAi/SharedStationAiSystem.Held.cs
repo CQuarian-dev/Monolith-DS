@@ -83,9 +83,9 @@ public abstract partial class SharedStationAiSystem
         return TryGetHeld((entity.Owner, stationAiCore), out held);
     }
 
-    public bool TryGetCore(EntityUid entity, out Entity<StationAiCoreComponent?> core, bool requireEye = true) // LuaM
+    public bool TryGetCore(EntityUid entity, out Entity<StationAiCoreComponent?> core, bool requireEye = true) // SCM
     {
-        // LuaM-start
+        // SCM-start
         // The brain, core and eye may be removed independently during a map teardown.
         if (TerminatingOrDeleted(entity) ||
             !_containers.TryGetContainingContainer(entity, out var container) ||
@@ -93,7 +93,7 @@ public abstract partial class SharedStationAiSystem
             TerminatingOrDeleted(container.Owner) ||
             !TryComp(container.Owner, out StationAiCoreComponent? coreComp) ||
             (requireEye && TerminatingOrDeleted(coreComp.RemoteEntity)))
-        // LuaM-end
+        // SCM-end
         {
             core = (EntityUid.Invalid, null);
             return false;

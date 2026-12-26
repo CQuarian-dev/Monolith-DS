@@ -15,7 +15,7 @@
       snapCardinals: true
       layers:
       - state: control
-      - state: control_on # LuaM
+      - state: control_on # SCM
         map: ["enum.PowerDeviceVisualLayers.Powered"]
         visible: false
         shader: unshaded
@@ -109,7 +109,7 @@
     snapCardinals: true
     layers:
     - state: control
-    - state: control_on_red # LuaM
+    - state: control_on_red # SCM
       map: ["enum.PowerDeviceVisualLayers.Powered"]
       visible: false
       shader: unshaded
@@ -145,7 +145,7 @@
     snapCardinals: true
     layers:
     - state: control
-    - state: control_on_violet # LuaM
+    - state: control_on_violet # SCM
       map: ["enum.PowerDeviceVisualLayers.Powered"]
       visible: false
       shader: unshaded

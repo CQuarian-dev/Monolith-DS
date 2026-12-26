@@ -20,10 +20,10 @@ public sealed partial class EscapeShuttleConditionSystem : EntitySystem
 
     private void OnGetProgress(EntityUid uid, EscapeShuttleConditionComponent comp, ref ObjectiveGetProgressEvent args)
     {
-        args.Progress = TryComp<MindComponent>(args.MindId, out var mind) ? GetProgress(mind) : 0f; // LuaM
+        args.Progress = TryComp<MindComponent>(args.MindId, out var mind) ? GetProgress(mind) : 0f; // SCM
     }
 
-    private float GetProgress(MindComponent mind) // LuaM
+    private float GetProgress(MindComponent mind) // SCM
     {
         // not escaping alive if you're deleted/dead
         if (mind.OwnedEntity == null || _mind.IsCharacterDeadIc(mind))

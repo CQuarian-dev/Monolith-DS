@@ -51,10 +51,10 @@ public sealed partial class StationAiSystem : SharedStationAiSystem
         base.Initialize();
 
         SubscribeLocalEvent<ExpandICChatRecipientsEvent>(OnExpandICChatRecipients);
-        SubscribeLocalEvent<EyeComponent, EntityTerminatingEvent>(OnEyeTerminating); // LuaM
+        SubscribeLocalEvent<EyeComponent, EntityTerminatingEvent>(OnEyeTerminating); // SCM
     }
 
-    // LuaM-start
+    // SCM-start
     // An AI eye can be deleted with a different map while the core survives.
     private void OnEyeTerminating(Entity<EyeComponent> eye, ref EntityTerminatingEvent args)
     {
@@ -68,7 +68,7 @@ public sealed partial class StationAiSystem : SharedStationAiSystem
             Dirty(uid, core);
         }
     }
-    // LuaM-end
+    // SCM-end
 
     private void OnExpandICChatRecipients(ExpandICChatRecipientsEvent ev)
     {

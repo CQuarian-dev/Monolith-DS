@@ -8,9 +8,9 @@ using Robust.Shared.Prototypes;
 namespace Content.Client.Store.Ui;
 
 [UsedImplicitly]
-public sealed partial class StoreBoundUserInterface : BoundUserInterface // LuaM
+public sealed partial class StoreBoundUserInterface : BoundUserInterface // SCM
 {
-    [Dependency] private IPrototypeManager _prototypeManager = default!; // LuaM
+    [Dependency] private IPrototypeManager _prototypeManager = default!; // SCM
 
     [ViewVariables]
     private StoreMenu? _menu;
@@ -51,7 +51,7 @@ public sealed partial class StoreBoundUserInterface : BoundUserInterface // LuaM
 
         _menu.SearchTextUpdated += (_, search) =>
         {
-            _search = search.Trim(); // LuaM
+            _search = search.Trim(); // SCM
             UpdateListingsWithSearchFilter();
         };
 
@@ -86,13 +86,13 @@ public sealed partial class StoreBoundUserInterface : BoundUserInterface // LuaM
         var filteredListings = new HashSet<ListingDataWithCostModifiers>(_listings);
         if (!string.IsNullOrEmpty(_search))
         {
-            // LuaM-start
+            // SCM-start
             filteredListings.RemoveWhere(listing =>
                 !ListingLocalisationHelpers.GetLocalisedNameOrEntityName(listing, _prototypeManager)
                     .Contains(_search, StringComparison.OrdinalIgnoreCase) &&
                 !ListingLocalisationHelpers.GetLocalisedDescriptionOrEntityDescription(listing, _prototypeManager)
                     .Contains(_search, StringComparison.OrdinalIgnoreCase));
-            // LuaM-end
+            // SCM-end
         }
         _menu.PopulateStoreCategoryButtons(filteredListings);
         _menu.UpdateListing(filteredListings.ToList());

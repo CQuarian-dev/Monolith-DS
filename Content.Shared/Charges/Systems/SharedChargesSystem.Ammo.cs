@@ -34,7 +34,7 @@ public abstract partial class SharedChargesSystem : EntitySystem
         args.PushText(examineMessage);
     }
 
-    // LuaM-start
+    // SCM-start
     public bool RefillAmmo(Entity<LimitedChargesAmmoComponent> ent, EntityUid target, EntityUid user)
     {
         if (!TryComp<LimitedChargesComponent>(target, out var charges)
@@ -52,7 +52,7 @@ public abstract partial class SharedChargesSystem : EntitySystem
         AddCharges(target, TakeCharges(ent, count), charges);
         return true;
     }
-    // LuaM-end
+    // SCM-end
 
     private void OnAmmoUsingInteract(Entity<LimitedChargesAmmoComponent> ent, ref InteractUsingEvent args)
     {

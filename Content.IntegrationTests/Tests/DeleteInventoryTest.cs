@@ -1,9 +1,9 @@
-// LuaM-start
-using Content.Shared._LuaM.Clothing.ModsuitModules;
-using Content.Shared._LuaM.Movement;
+// SCM-start
+using Content.Shared._SCM.Clothing.ModsuitModules;
+using Content.Shared._SCM.Movement;
 using Content.Shared.Clothing;
 using Content.Shared.Movement.Components;
-// LuaM-end
+// SCM-end
 using Content.Shared.Clothing.Components;
 using Content.Shared.Clothing.EntitySystems;
 using Content.Shared.Inventory;
@@ -15,7 +15,7 @@ namespace Content.IntegrationTests.Tests
     [TestFixture]
     public sealed class DeleteInventoryTest
     {
-        // LuaM-start
+        // SCM-start
         [TestCase(true)]
         [TestCase(false)]
         public async Task ModsuitUnequipAfterPartsRemoved(bool switchedPack)
@@ -60,7 +60,7 @@ namespace Content.IntegrationTests.Tests
             });
             await pair.CleanReturnAsync();
         }
-        // LuaM-end
+        // SCM-end
 
         // Test that when deleting an entity with an InventoryComponent,
         // any equipped items also get deleted.

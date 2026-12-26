@@ -5,12 +5,12 @@ using System.Threading.Tasks;
 using BenchmarkDotNet.Attributes;
 using Content.IntegrationTests;
 using Content.IntegrationTests.Pair;
-using Content.IntegrationTests.Tests._NF; // LuaM
+using Content.IntegrationTests.Tests._NF; // SCM
 using Content.Server.Mind;
-// LuaM-start
+// SCM-start
 using Content.Shared.Maps;
 using Content.Shared.Pinpointer;
-// LuaM-end
+// SCM-end
 using Robust.Shared;
 using Robust.Shared.Analyzers;
 using Robust.Shared.EntitySerialization;
@@ -19,7 +19,7 @@ using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Random;
-using Robust.UnitTesting.Pool; // LuaM
+using Robust.UnitTesting.Pool; // SCM
 
 namespace Content.Benchmarks;
 
@@ -52,10 +52,10 @@ public class PvsBenchmark
 #endif
         PoolManager.Startup();
 
-        // LuaM-start
+        // SCM-start
         var context = new ExternalTestContext(nameof(PvsBenchmark), System.IO.TextWriter.Null);
         _pair = PoolManager.GetServerClient(testContext: context).GetAwaiter().GetResult();
-        // LuaM-end
+        // SCM-end
         _entMan = _pair.Server.ResolveDependency<IEntityManager>();
         _pair.Server.CfgMan.SetCVar(CVars.NetPVS, true);
         _pair.Server.CfgMan.SetCVar(CVars.ThreadParallelCount, 0);
@@ -71,7 +71,7 @@ public class PvsBenchmark
         _pair.Server.ResolveDependency<IRobustRandom>().SetSeed(42);
         await _pair.Server.WaitPost(() =>
         {
-            // LuaM-start
+            // SCM-start
             var path = _pair.Server.ProtoMan.Index<GameMapPrototype>(FrontierConstants.Frontier).MapPath;
             var opts = DeserializationOptions.Default with { InitializeMaps = true };
             if (!_entMan.System<MapLoaderSystem>().TryLoadMap(path, out var map, out _, opts))
@@ -89,7 +89,7 @@ public class PvsBenchmark
                 .ToArray();
             if (_spawns.Length < 2)
                 throw new InvalidOperationException($"PVS benchmark requires at least two beacon locations on {path}.");
-            // LuaM-end
+            // SCM-end
         });
 
         Array.Resize(ref _players, PlayerCount);

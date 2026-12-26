@@ -1,12 +1,12 @@
 using Content.Shared._Mono.ShipRepair.Components;
-// LuaM-start
-using Content.Shared._LuaM.Vehicles.Components;
+// SCM-start
+using Content.Shared._SCM.Vehicles.Components;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Charges.Components;
 using Content.Shared.Inventory.VirtualItem;
 using Content.Shared.Interaction.Components;
 using System.Diagnostics.CodeAnalysis;
-// LuaM-end
+// SCM-end
 using Content.Shared.DoAfter;
 using Content.Shared.Interaction;
 using Content.Shared.Popups;
@@ -18,7 +18,7 @@ namespace Content.Shared._Mono.ShipRepair;
 
 public abstract partial class SharedShipRepairSystem : EntitySystem
 {
-    [Dependency] private ActionBlockerSystem _actionBlocker = default!; // LuaM
+    [Dependency] private ActionBlockerSystem _actionBlocker = default!; // SCM
 
     private List<DoAfterId> _toRemoveIds = new();
 
@@ -26,13 +26,13 @@ public abstract partial class SharedShipRepairSystem : EntitySystem
     {
         SubscribeLocalEvent<ShipRepairToolComponent, AfterInteractEvent>(OnAfterInteract);
         SubscribeLocalEvent<ShipRepairToolComponent, ShipRepairDoAfterEvent>(OnRepairDoAfter);
-        // LuaM-start
+        // SCM-start
         SubscribeLocalEvent<UnremoveableComponent, BeforeRangedInteractEvent>(OnControlClick,
             before: [typeof(SharedVirtualItemSystem)]);
-        // LuaM-end
+        // SCM-end
     }
 
-    // LuaM-start
+    // SCM-start
     // У водителя активной рукой может быть и руль, и рукоятка встроенной турели.
     private void OnControlClick(Entity<UnremoveableComponent> item, ref BeforeRangedInteractEvent args)
     {
@@ -93,7 +93,7 @@ public abstract partial class SharedShipRepairSystem : EntitySystem
             _popup.PopupClient(Loc.GetString("ship-repair-tool-no-data"), ent, user, PopupType.MediumCaution);
             return;
         }
-        // LuaM-end
+        // SCM-end
 
         var gridIndices = _map.CoordinatesToTile(targetGrid, targetGrid.Comp, clickPos);
 
@@ -109,7 +109,7 @@ public abstract partial class SharedShipRepairSystem : EntitySystem
             var storedTile = chunk.Tiles[index];
             var currentTile = _map.GetTileRef(targetGrid, targetGrid.Comp, gridIndices).Tile;
 
-            if (storedTile != currentTile.TypeId && (!mounted || storedTile != Tile.Empty.TypeId)) // LuaM
+            if (storedTile != currentTile.TypeId && (!mounted || storedTile != Tile.Empty.TypeId)) // SCM
             {
                 StartRepair(ent, user, targetGrid, gridIndices, ent.Comp.TileRepairTime * ent.Comp.RepairTimeMultiplier, ent.Comp.TileRepairCost);
                 return; // do not attempt anything else
@@ -127,18 +127,18 @@ public abstract partial class SharedShipRepairSystem : EntitySystem
         {
             foreach (var (id, spec) in chunk.Entities)
             {
-                if (!TryGetRepairable(ent, repairData, spec, out var repairable)) // LuaM
+                if (!TryGetRepairable(ent, repairData, spec, out var repairable)) // SCM
                     continue;
 
                 var delay = repairable.RepairTime * ent.Comp.RepairTimeMultiplier;
                 var cost = repairable.RepairCost;
 
                 // only consider it if it's close enough to the clicked location, ignoring reach/visibility
-//                 if ((spec.LocalPosition - clickPos.Position).Length() > ent.Comp.EntitySearchRadius) // Commented by LuaM
-// LuaM-start:
+//                 if ((spec.LocalPosition - clickPos.Position).Length() > ent.Comp.EntitySearchRadius) // Commented by SCM
+// SCM-start:
                 var entityWorldPos = _transform.ToWorldPosition(new EntityCoordinates(targetGrid, spec.LocalPosition));
                 if ((entityWorldPos - clickWorld).Length() > ent.Comp.EntitySearchRadius)
-// LuaM-end.
+// SCM-end.
                     continue;
 
                 var needsRepair = true;
@@ -269,11 +269,11 @@ public abstract partial class SharedShipRepairSystem : EntitySystem
         if (args.TargetGrid is not { } targetGrid || !TryComp<ShipRepairDataComponent>(targetGrid, out var repairData))
             return;
 
-        // LuaM-start
+        // SCM-start
         var mounted = HasComp<VehicleTurretComponent>(ent);
         if (mounted && (!CanOperate(ent, args.User) || !AllowsTool(targetGrid, ent)))
             return;
-        // LuaM-end
+        // SCM-end
 
         if (!TryGetChunk(repairData, args.TargetGridIndices, out var chunk))
             return;
@@ -292,7 +292,7 @@ public abstract partial class SharedShipRepairSystem : EntitySystem
                     return;
 
                 if (!chunk.Entities.TryGetValue(id, out var spec))
-                    continue; // LuaM: return > continue, one missing entry should not stop the rest of the batch
+                    continue; // SCM: return > continue, one missing entry should not stop the rest of the batch
 
                 // this is technically copypaste code but it's different each time
                 var origUid = spec.OriginalEntity == null ? (EntityUid?)null : GetEntity(spec.OriginalEntity.Value);
@@ -302,10 +302,10 @@ public abstract partial class SharedShipRepairSystem : EntitySystem
                     RaiseLocalEvent(origUid.Value, ref ev);
                     // abort if we can't repair now
                     if (!ev.Handled || !ev.Repairable)
-                        continue; // LuaM: return > continue, skip only this entity, the rest of the batch is paid for
+                        continue; // SCM: return > continue, skip only this entity, the rest of the batch is paid for
                 }
 
-                RestoreEntity(targetGrid, repairData, args.TargetGridIndices, id, spec); // LuaM
+                RestoreEntity(targetGrid, repairData, args.TargetGridIndices, id, spec); // SCM
             }
         }
         else
@@ -317,7 +317,7 @@ public abstract partial class SharedShipRepairSystem : EntitySystem
         args.Handled = true;
     }
 
-    // LuaM-start
+    // SCM-start
     private bool TryGetRepairable(EntityUid tool, ShipRepairDataComponent data, ShipRepairEntitySpecifier spec,
         [NotNullWhen(true)] out ShipRepairableComponent? repairable)
     {
@@ -381,5 +381,5 @@ public abstract partial class SharedShipRepairSystem : EntitySystem
         }
         return null;
     }
-    // LuaM-end
+    // SCM-end
 }

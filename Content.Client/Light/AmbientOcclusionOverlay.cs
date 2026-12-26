@@ -29,12 +29,12 @@ public sealed partial class AmbientOcclusionOverlay : Overlay
 
     public override OverlaySpace Space => OverlaySpace.WorldSpaceBelowEntities;
 
-    // LuaM-start
+    // SCM-start
     private readonly List<Entity<OccluderComponent, TransformComponent>> _occluders = new();
     private List<Entity<MapGridComponent>> _grids = new();
     private Vector2[] _polygonVertices = Array.Empty<Vector2>();
     [Dependency] private Robust.Shared.Profiling.ProfManager _prof = default!;
-    // LuaM-end
+    // SCM-end
 
     private IRenderTexture? _aoTarget;
 
@@ -47,7 +47,7 @@ public sealed partial class AmbientOcclusionOverlay : Overlay
         ZIndex = AfterLightTargetOverlay.ContentZIndex + 1;
     }
 
-    // LuaM-start
+    // SCM-start
     protected override void Draw(in OverlayDrawArgs args)
     {
         _occluders.Clear();
@@ -63,9 +63,9 @@ public sealed partial class AmbientOcclusionOverlay : Overlay
         worldHandle.SetTransform(Matrix3x2.Identity);
         worldHandle.UseShader(null);
     }
-    // LuaM-end
+    // SCM-end
 
-    private void DrawOcclusion(in OverlayDrawArgs args) // LuaM
+    private void DrawOcclusion(in OverlayDrawArgs args) // SCM
     {
         /*
          * tl;dr
@@ -112,18 +112,18 @@ public sealed partial class AmbientOcclusionOverlay : Overlay
                 worldHandle.UseShader(_proto.Index<ShaderPrototype>(UnshadedShader).Instance());
                 var invMatrix = _aoTarget.GetWorldToLocalMatrix(viewport.Eye!, scale);
 
-                foreach (var (_, occluder, transform) in _occluders) // LuaM
+                foreach (var (_, occluder, transform) in _occluders) // SCM
                 {
-                    // LuaM-start
+                    // SCM-start
                     DebugTools.Assert(occluder.Enabled);
                     var matrix = xformSystem.GetWorldMatrix(transform);
-                    // LuaM-end
+                    // SCM-end
                     var localMatrix = Matrix3x2.Multiply(matrix, invMatrix);
 
                     worldHandle.SetTransform(localMatrix);
                     // 4 pixels
-                    // LuaM start: non-square occluders (diagonal walls) don't shade their empty part
-                    var polygon = occluder.Polygon; // LuaM
+                    // SCM start: non-square occluders (diagonal walls) don't shade their empty part
+                    var polygon = occluder.Polygon; // SCM
                     if (polygon.Length == 4)
                     {
                         worldHandle.DrawRect(Box2.UnitCentered.Enlarged(distance / EyeManager.PixelsPerMeter), Color.White);
@@ -137,26 +137,26 @@ public sealed partial class AmbientOcclusionOverlay : Overlay
                     }
                     center /= polygon.Length;
 
-                    // LuaM-start
+                    // SCM-start
                     if (_polygonVertices.Length < polygon.Length)
                         _polygonVertices = new Vector2[polygon.Length];
                     var vertices = _polygonVertices.AsSpan(0, polygon.Length);
-                    // LuaM-end
+                    // SCM-end
                     for (var i = 0; i < polygon.Length; i++)
                     {
                         vertices[i] = polygon[i] + Vector2.Normalize(polygon[i] - center) * MathF.Sqrt(2f) * distance / EyeManager.PixelsPerMeter;
                     }
 
                     worldHandle.DrawPrimitives(DrawPrimitiveTopology.TriangleFan, vertices, Color.White);
-                    // LuaM end
+                    // SCM end
                 }
             }, Color.Transparent);
 
-        // LuaM-start
+        // SCM-start
         // The floor mask is cleared below. Reuse its target to avoid sampling the active colour attachment.
         using (_prof.Group("AO blur submission"))
             _clyde.BlurRenderTarget(viewport, _aoTarget, _aoStencilTarget, viewport.Eye!, 14f);
-        // LuaM-end
+        // SCM-end
 
         // Need to do stencilling after blur as it will nuke it.
         // Draw stencil for the grid so we don't draw in space.
@@ -166,7 +166,7 @@ public sealed partial class AmbientOcclusionOverlay : Overlay
                 // Don't want lighting affecting it.
                 worldHandle.UseShader(_proto.Index<ShaderPrototype>(UnshadedShader).Instance());
 
-                // LuaM-start: TilesEnumerator advances Y first and skips empty tiles.
+                // SCM-start: TilesEnumerator advances Y first and skips empty tiles.
                 using var mask = _prof.Group("AO floor mask");
                 _mapManager.FindGridsIntersecting(mapId, worldBounds, ref _grids);
                 foreach (var grid in _grids)
@@ -197,7 +197,7 @@ public sealed partial class AmbientOcclusionOverlay : Overlay
                     if (first is { } tail)
                         worldHandle.DrawRect(new Box2(tail * tileSize, (last + 1) * tileSize), Color.White);
                 }
-                // LuaM-end
+                // SCM-end
             }, Color.Transparent);
 
         // Draw the stencil texture to depth buffer.
@@ -209,12 +209,12 @@ public sealed partial class AmbientOcclusionOverlay : Overlay
         worldHandle.DrawTextureRect(_aoTarget!.Texture, worldBounds, color);
     }
 
-    // LuaM-start
+    // SCM-start
     protected override void DisposeBehavior()
     {
         _aoTarget?.Dispose();
         _aoStencilTarget?.Dispose();
         base.DisposeBehavior();
     }
-    // LuaM-end
+    // SCM-end
 }

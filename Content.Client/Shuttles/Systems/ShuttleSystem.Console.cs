@@ -34,7 +34,7 @@ public sealed partial class ShuttleSystem
     {
         switch (mapObj)
         {
-            // LuaM-start
+            // SCM-start
             // A cached contact can outlive its grid or coordinate anchor between map scans.
             case ShuttleBeaconObject beacon:
                 return XformSystem.ToMapCoordinates(GetCoordinates(beacon.Coordinates), logError: false);
@@ -54,7 +54,7 @@ public sealed partial class ShuttleSystem
 
                 Entity<PhysicsComponent?, TransformComponent?> gridEnt = (grid.Entity, body, gridXform);
                 return new MapCoordinates(Maps.GetGridPosition(gridEnt), gridXform.MapID);
-            // LuaM-end
+            // SCM-end
             default:
                 throw new ArgumentOutOfRangeException();
         }

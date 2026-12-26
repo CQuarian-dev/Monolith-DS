@@ -1,8 +1,8 @@
 using Content.Shared._Mono.ShipRepair.Components;
-// LuaM-start
-using Content.Shared._LuaM.Vehicles;
-using Content.Shared._LuaM.Vehicles.Components;
-// LuaM-end
+// SCM-start
+using Content.Shared._SCM.Vehicles;
+using Content.Shared._SCM.Vehicles.Components;
+// SCM-end
 using Content.Shared.Eye;
 using Content.Shared.Hands;
 using Content.Shared.Inventory.Events;
@@ -19,13 +19,13 @@ public sealed partial class ShipRepairSystem
         SubscribeLocalEvent<ShipRepairToolComponent, GotEquippedEvent>(OnScanEquipped);
         SubscribeLocalEvent<ShipRepairToolComponent, GotUnequippedEvent>(OnScanUnequipped);
         SubscribeLocalEvent<RepairDataEyeComponent, GetVisMaskEvent>(OnGetVis);
-        // LuaM-start
+        // SCM-start
         SubscribeLocalEvent<ShipRepairToolComponent, VehicleTurretControlChangedEvent>(OnRepairControlChanged);
         SubscribeLocalEvent<ShipRepairToolComponent, ComponentShutdown>(OnRepairToolShutdown);
-        // LuaM-end
+        // SCM-end
     }
 
-    // LuaM-start
+    // SCM-start
     private void OnRepairControlChanged(Entity<ShipRepairToolComponent> ent, ref VehicleTurretControlChangedEvent args)
     {
         if (args.Manned)
@@ -47,7 +47,7 @@ public sealed partial class ShipRepairSystem
         if (!TerminatingOrDeleted(driver))
             OnUnequip(driver);
     }
-    // LuaM-end
+    // SCM-end
 
     private void OnEquip(EntityUid user)
     {

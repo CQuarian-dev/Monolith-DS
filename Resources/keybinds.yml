@@ -202,9 +202,13 @@ binds:
   type: State
   key: Z
   mod1: Alt
-- function: ToggleAim # LuaM
+- function: ToggleAim # SCM
   type: State
   key: CapsLock
+- function: ToggleHardsuitShield # SCM
+  type: State
+  key: G
+  mod1: Control
 - function: OpenCharacterMenu
   type: State
   key: C

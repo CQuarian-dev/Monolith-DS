@@ -1,7 +1,7 @@
-// LuaM-start
+// SCM-start
 using System.Linq;
 using Content.IntegrationTests.Tests._NF;
-// LuaM-end
+// SCM-end
 using Content.Server.Maps;
 using Content.Shared.CCVar;
 using Robust.Shared.Configuration;
@@ -16,15 +16,15 @@ public sealed class ForceMapTest
     private const string BadMapName = "asdf_asd-fa__sdfAsd_f"; // Hopefully no one ever names a map this...
     private const string TestMapEligibleName = "ForceMapTestEligible";
     private const string TestMapIneligibleName = "ForceMapTestIneligible";
-    private const string IneligiblePool = "ForceMapTestPool"; // LuaM
+    private const string IneligiblePool = "ForceMapTestPool"; // SCM
 
     [TestPrototypes]
     private static readonly string TestMaps = @$"
-# LuaM-start
+# SCM-start
 - type: gameMapPool
   id: {IneligiblePool}
   maps: [{TestMapIneligibleName}]
-# LuaM-end
+# SCM-end
 
 - type: gameMap
   id: {TestMapIneligibleName}
@@ -52,7 +52,7 @@ public sealed class ForceMapTest
           mapNameTemplate: ""Empty""
 ";
 
-    // LuaM-start
+    // SCM-start
     [Test]
     public async Task FrontierIsFallbackWhenNoMapIsEligible()
     {
@@ -75,7 +75,7 @@ public sealed class ForceMapTest
         });
         await pair.CleanReturnAsync();
     }
-    // LuaM-end
+    // SCM-end
 
     [Test]
     public async Task TestForceMapCommand()

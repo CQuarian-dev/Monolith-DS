@@ -1,26 +1,26 @@
 using Robust.Shared.GameStates;
 using Robust.Shared.Player;
-using Robust.Shared.Serialization; // LuaM
+using Robust.Shared.Serialization; // SCM
 
 namespace Content.Shared._RMC14.Weapons.Ranged.Prediction;
 
-[RegisterComponent, NetworkedComponent] // LuaM
+[RegisterComponent, NetworkedComponent] // SCM
 public sealed partial class PredictedProjectileServerComponent : Component
 {
     public ICommonSession? Shooter;
 
-    // LuaM-start
+    // SCM-start
     [DataField]
     public int ClientId;
 
     [DataField]
     public EntityUid? ClientEnt;
-    // LuaM-end
+    // SCM-end
 
     [DataField]
     public bool Hit;
 
-    // LuaM-start
+    // SCM-start
     // Keep the generated state's wire name and fields for existing clients and replays.
     [Serializable, NetSerializable]
     public sealed class PredictedProjectileServerComponent_AutoState : IComponentState
@@ -28,6 +28,6 @@ public sealed partial class PredictedProjectileServerComponent : Component
         public int ClientId;
         public NetEntity? ClientEnt;
     }
-    // LuaM-end
+    // SCM-end
 }
 

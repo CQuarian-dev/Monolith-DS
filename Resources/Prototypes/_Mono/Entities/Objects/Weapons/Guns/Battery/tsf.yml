@@ -6,7 +6,7 @@
   description: A cartridge-fed directed energy weapon used by Trans-Solarian Federation soldiers. Due to it using chemical-laser cartridges, it is unaffected by EMP, making it a favorite among the marines able to requisition one.
   components:
   - type: Sprite
-    sprite: _LuaM/Objects/Weapons/Guns/Rifles/calico_tsf.rsi # LuaM: calico.rsi > calico_tsf.rsi, more detail
+    sprite: _SCM/Objects/Weapons/Guns/Rifles/calico_tsf.rsi # SCM: calico.rsi > calico_tsf.rsi, more detail
     layers:
     - state: base
       map: ["enum.GunVisualLayers.Base"]
@@ -77,19 +77,18 @@
 
 - type: entity
   name: "QJH-50-C Smilodon automatic energy weapon"
+  # SCM: Removed the secondary magazine slot
   parent: [BaseWeaponRifle, BaseGunWieldable, BaseC2ContrabandUnredeemable]
   id: WeaponDEWSmilodon
-  description: Modified from the original Calico DEW, the Smilodon carries the philosophy of its predecessor into the world of LMGs - Capable of using battery boxes *and* chemical magazines while also having secondary storage for on-the-go marines, the Smilodon's only failures are the downsides of laser-based weapons and its bulky frame. Continued firing calibrates spread.
+  description: Modified from the original Calico DEW, the Smilodon carries the philosophy of its predecessor into the world of LMGs - Capable of using battery boxes and chemical magazines, the Smilodon's only failures are the downsides of laser-based weapons and its bulky frame. Continued firing calibrates spread.
   components:
   - type: Sprite
-    sprite: _LuaM/Objects/Weapons/Guns/LMGs/smilodon_tsf.rsi # LuaM: smilodon.rsi > smilodon_tsf.rsi, more detail
+    sprite: _SCM/Objects/Weapons/Guns/LMGs/smilodon_tsf.rsi # SCM: smilodon.rsi > smilodon_tsf.rsi, more detail
     layers:
     - state: base
       map: ["enum.GunVisualLayers.Base"]
     - state: mag-0
       map: ["enum.GunVisualLayers.Mag"]
-    - state: mag2-0
-      map: ["enum.ItemCabinetVisuals.Layer"]
   - type: Gun
     damageModifier: 1.1
     minAngle: 1
@@ -117,28 +116,15 @@
           - LargeMilitaryPowerCell
           - Magazine700Thz
         whitelistFailPopup: gun-magazine-whitelist-fail
-      ItemCabinet:
-        name: Secondary Magazine
-        ejectOnInteract: false
-        insertSound: /Audio/Weapons/Guns/MagIn/sfrifle_magin.ogg
-        ejectSound: /Audio/Weapons/Guns/MagOut/hpistol_magout.ogg
-        priority: 3
-        whitelist:
-          tags:
-          - LargeMilitaryPowerCell
-          - Magazine700Thz
-        whitelistFailPopup: gun-magazine-whitelist-fail
       gun_chamber:
         name: Chamber
         priority: 1
         whitelist:
           tags:
           - Cartridge700Thz
-  - type: ItemCabinet
   - type: ContainerContainer
     containers:
       gun_magazine: !type:ContainerSlot
-      ItemCabinet: !type:ContainerSlot
       gun_chamber: !type:ContainerSlot
   - type: MagazineVisuals
     magState: mag
@@ -170,17 +156,11 @@
     baseDelay: 1
     modifiedDelay: 1
     preventFiring: true
-  - type: GenericVisualizer
-    visuals:
-      enum.ItemCabinetVisuals.ContainsItem:
-        enum.ItemCabinetVisuals.Layer:
-          True: { visible: true }
-          False: { visible: false }
   - type: GunWieldBonus
     minAngle: 0
     maxAngle: 0
   - type: ExtendDescription
     descriptionList:
-    - description: extend-desc-accuracy-builds # LuaM
+    - description: extend-desc-accuracy-builds # SCM
       color: "#4f94ad"
       requireDetailRange: true

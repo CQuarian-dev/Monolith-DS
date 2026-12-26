@@ -1,0 +1,95 @@
+﻿ui-options-scm-effects-label = Эффекты
+ui-options-scm-glow = Свечение
+ui-options-scm-glow-tooltip = Мягкий ореол вокруг ламп, экранов, лазеров и огня. Выключите, если игра тормозит.
+ui-options-scm-glow-intensity = Сила свечения
+ui-options-scm-glow-streaks = Анаморфные блики
+ui-options-scm-glow-streaks-tooltip = Горизонтальные полосы от самых ярких источников света, как в кино.
+# SCM-start
+ui-options-scm-color-bleed = Цветные рефлексы
+ui-options-scm-color-bleed-tooltip = Яркие экраны и лампы слегка окрашивают соседние поверхности.
+ui-options-scm-soft-highlights = Мягкие засветки
+ui-options-scm-soft-highlights-tooltip = Сохраняет детали на ярких лампах и экранах при сильном свечении.
+# SCM-end
+ui-options-scm-heat-haze = Горячий воздух
+ui-options-scm-heat-haze-tooltip = Марево над огнём, раскалённым газом, работающими двигателями и взрывами. Отключается вместе со «Снижением интенсивности визуальных эффектов».
+ui-options-scm-shockwaves = Ударные волны
+ui-options-scm-shockwaves-tooltip = Кольцо искажения, которое расходится от взрыва. Отключается вместе со «Снижением интенсивности визуальных эффектов».
+ui-options-scm-projectile-trails = Шлейфы снарядов
+ui-options-scm-projectile-trails-tooltip = Короткий затухающий след за пулями, болтами и брошенными предметами.
+ui-options-scm-speed-blur = Полосы скорости в космосе
+ui-options-scm-speed-blur-tooltip = На большой скорости мимо корабля проносятся полосы космической пыли. Отключается вместе со «Снижением интенсивности визуальных эффектов».
+ui-options-scm-damage-aberration = Аберрация при уроне
+ui-options-scm-damage-aberration-tooltip = Короткое расслоение цветов по краям экрана, когда вас ранят или рядом срабатывает ЭМИ. Отключается вместе со «Снижением интенсивности визуальных эффектов».
+ui-options-scp-vignette = Затенение экрана
+ui-options-scp-vignette-tooltip = Постоянно затемняет изображение от центра к краям. Работает независимо от эффекта "Виньетка и зерно".
+ui-options-scm-film-grain = Виньетка и зерно
+ui-options-scm-film-grain-tooltip = Лёгкое затемнение углов экрана и едва заметное зерно плёнки.
+# SCM-start
+ui-options-scm-film-tone = Контраст полутонов
+ui-options-scm-film-tone-tooltip = Подчёркивает разницу между светлыми и тёмными деталями. Работает и без виньетки и зерна.
+ui-options-scm-light-scattering = Рассеяние света
+ui-options-scm-light-scattering-tooltip = Вокруг ламп в воздухе появляется лёгкая световая дымка.
+ui-options-scm-metal-floor-sheen = Блики на металле
+ui-options-scm-metal-floor-sheen-tooltip = На металлической палубе видны цветные отблески ламп.
+ui-options-scm-puddle-ripples = Рябь в лужах
+ui-options-scm-puddle-ripples-tooltip = Лёгкая рябь меняет яркость жидкости и слегка искажает отражения, если они включены. При включённой настройке "Снижение интенсивности визуальных эффектов" рябь замирает.
+# SCM-end
+ui-options-scm-puddle-reflections = Отражения в лужах
+ui-options-scm-puddle-reflections-tooltip = В лужах видны отражения стоящих рядом существ.
+ui-options-scm-dust-motes = Пылинки в свете
+ui-options-scm-dust-motes-tooltip = Медленно плывущие пылинки там, где лампы светят ярко. Отключается вместе со «Снижением интенсивности визуальных эффектов».
+ui-options-scm-entity-shadows = Тени существ
+ui-options-scm-entity-shadows-tooltip = Мягкие тени под существами от ближайших ламп и от солнца на планетах.
+ui-options-scm-blood-effects = Брызги крови
+ui-options-scm-blood-effects-tooltip = Брызги от ранений, пятна на стенах и лужицы на полу. Пятна на полу видят все, галочка прячет только брызги и следы на стенах.
+ui-options-scm-laser-effects = Эффекты лазеров
+ui-options-scm-laser-effects-tooltip = Свечение вдоль луча, вспышка света и искры в точке попадания.
+ui-options-scm-thruster-effects = Факелы двигателей
+ui-options-scm-thruster-effects-tooltip = Яркое дрожащее пламя цвета выхлопа у работающих двигателей.
+ui-options-scm-hit-flash = Вспышка попадания
+ui-options-scm-hit-flash-tooltip = При уроне существо на миг вспыхивает красным светом, а не заливается красным. Стены и предметы мигают по-старому.
+ui-options-scm-shader-fire = Живой огонь
+ui-options-scm-shader-fire-tooltip = Пламя горящего газа меняет цвет в зависимости от температуры. При отключении вернётся обычная анимация горящего газа.
+ui-options-scm-puddle-flames = Языки пламени
+ui-options-scm-puddle-flames-tooltip = Над горящими лужами поднимаются языки пламени разной высоты. При отключении вернётся обычная анимация огня на лужах.
+ui-options-scm-contact-shadows = Контактные тени окружения
+ui-options-scm-contact-shadows-tooltip = Мягкие тени под мебелью, оборудованием и предметами на полу.
+ui-options-scm-item-glow = Свечение предметов
+ui-options-scm-item-glow-tooltip = Цветные ореолы у светящихся деталей предметов и техники. Работает и при выключенном общем свечении.
+
+# SCM-start
+ui-options-scm-ambient-occlusion = Окклюзия окружения
+ui-options-scm-glow-summary = добавляет ореол вокруг ярких источников света
+ui-options-scm-glow-intensity-summary = регулирует яркость ореола
+ui-options-scm-glow-streaks-summary = вытягивают яркие блики по горизонтали
+ui-options-scm-color-bleed-summary = окрашивают поверхности рядом с лампами и экранами
+ui-options-scm-soft-highlights-summary = сохраняют детали в ярком свете
+ui-options-scm-item-glow-summary = подсвечивает контуры индикаторов и светящихся деталей
+ui-options-scm-heat-haze-summary = искажает изображение над огнём и двигателями
+ui-options-scm-shockwaves-summary = от взрыва расходится кольцо искажения
+ui-options-scm-projectile-trails-summary = за пулями и брошенными предметами тянется короткий след
+ui-options-scm-speed-blur-summary = на скорости пыль проносится мимо корабля
+ui-options-scm-damage-aberration-summary = на миг разделяет цвета при ранении или ЭМИ
+ui-options-scm-vignette-summary = затеняет края экрана, сохраняя светлый центр
+ui-options-scm-film-grain-summary = слегка затемняют углы и добавляют плёночное зерно
+ui-options-scm-film-tone-summary = подчёркивает разницу между светлыми и тёмными деталями
+ui-options-scm-dust-motes-summary = в свете ламп медленно кружится пыль
+ui-options-scm-light-scattering-summary = создаёт лёгкую дымку вокруг ламп
+ui-options-scm-metal-floor-sheen-summary = металлическая палуба отражает цвет ламп
+ui-options-scm-puddle-reflections-summary = в жидкости видны отражения стоящих рядом существ
+ui-options-scm-puddle-ripples-summary = колышет поверхность жидкости и отражения
+ui-options-scm-entity-shadows-summary = меняют направление вслед за источником света
+ui-options-scm-ambient-occlusion-summary = мягко затемняет пол у стен и в углах
+ui-options-scm-contact-shadows-summary = затемняют пол под мебелью, техникой и предметами
+ui-options-scm-blood-effects-summary = при ранении капли разлетаются и остаются на стенах
+ui-options-scm-laser-effects-summary = добавляют свечение луча и искры при попадании
+ui-options-scm-thruster-effects-summary = из работающих сопел вырывается дрожащее пламя
+ui-options-scm-hit-flash-summary = раненое существо на миг подсвечивается красным
+ui-options-scm-shader-fire-summary = цвет пламени зависит от температуры газа
+ui-options-scm-puddle-flames-summary = над горящими лужами мерцает огонь разной высоты
+# SCM-end
+
+ui-options-filter-label = Фильтр масштабирования
+ui-options-filter-tooltip = При растягивании окна с дробным масштабом Nearest сохраняет чёткие границы пикселей, а Bilinear сглаживает их. При целочисленном масштабе всегда используется Nearest.
+ui-options-filter-nearest = Nearest (без сглаживания)
+ui-options-filter-bilinear = Bilinear (со сглаживанием)

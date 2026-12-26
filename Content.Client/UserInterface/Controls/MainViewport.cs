@@ -27,7 +27,7 @@ namespace Content.Client.UserInterface.Controls
                 AlwaysRender = true,
                 RenderScaleMode = ScalingViewportRenderScaleMode.CeilInt,
                 MouseFilter = MouseFilterMode.Stop,
-                WheelZoom = true, // LuaM
+                WheelZoom = true, // SCM
             };
 
             AddChild(Viewport);
@@ -61,11 +61,11 @@ namespace Content.Client.UserInterface.Controls
                 {
                     // Did not find a snap, enable stretching.
                     Viewport.FixedStretchSize = null;
-                    // LuaM-start
+                    // SCM-start
                     Viewport.StretchMode = _cfg.GetCVar(CCVars.ViewportScalingFilterMode) == "bilinear"
                         ? ScalingViewportStretchMode.Bilinear
                         : ScalingViewportStretchMode.Nearest;
-                    // LuaM-end
+                    // SCM-end
                     Viewport.IgnoreDimension = verticalFit ? ScalingViewportIgnoreDimension.Horizontal : ScalingViewportIgnoreDimension.None;
 
                     if (renderScaleUp)
@@ -107,11 +107,11 @@ namespace Content.Client.UserInterface.Controls
             // Margin tolerance is tolerance of "the window is too big"
             // where we add a margin to the viewport to make it fit.
             var cfgToleranceMargin = _cfg.GetCVar(CCVars.ViewportSnapToleranceMargin);
-            // LuaM-start
+            // SCM-start
             // The integer scaling checkbox clears the margin, but leaves the clip tolerance set.
             if (cfgToleranceMargin <= 0)
                 return null;
-            // LuaM-end
+            // SCM-end
 
             // Clip tolerance is tolerance of "the window is too small"
             // where we are clipping the viewport to make it fit.

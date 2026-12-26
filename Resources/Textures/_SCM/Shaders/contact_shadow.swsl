@@ -1,0 +1,11 @@
+light_mode unshaded;
+
+// SCM-start
+void fragment() {
+    highp vec2 p = abs(UV2 * 2.0 - 1.0);
+    // Broad penumbra around a denser line at the point of contact.
+    highp float soft = max(0.0, 1.0 - dot(p, p));
+    highp float base = (1.0 - smoothstep(0.40, 0.78, p.x)) * (1.0 - smoothstep(0.0, 0.54, p.y));
+    COLOR = vec4(0.0, 0.0, 0.0, 0.62 * soft * soft + 0.38 * base);
+}
+// SCM-end

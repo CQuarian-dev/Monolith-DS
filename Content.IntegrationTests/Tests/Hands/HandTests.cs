@@ -1,4 +1,4 @@
-using Content.IntegrationTests.Pair; // LuaM
+using Content.IntegrationTests.Pair; // SCM
 using Content.Server.Storage.EntitySystems;
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
@@ -23,7 +23,7 @@ public sealed class HandTests
       entity_storage: !type:Container
 ";
 
-    // LuaM-start
+    // SCM-start
     private static async Task<EntityUid> SpawnPlayer(TestPair pair, TestMapData map)
     {
         // В переиспользованной паре сессия может управлять призраком.
@@ -42,19 +42,19 @@ public sealed class HandTests
         });
         return player;
     }
-    // LuaM-end
+    // SCM-end
 
     [Test]
     public async Task TestPickupDrop()
     {
-        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true }); // LuaM
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true }); // SCM
         var server = pair.Server;
 
         var entMan = server.ResolveDependency<IEntityManager>();
         var sys = entMan.System<SharedHandsSystem>();
         var tSys = entMan.System<TransformSystem>();
 
-        var player = await SpawnPlayer(pair, await pair.CreateTestMap()); // LuaM
+        var player = await SpawnPlayer(pair, await pair.CreateTestMap()); // SCM
 
         EntityUid item = default;
         HandsComponent hands = default!;
@@ -78,17 +78,17 @@ public sealed class HandTests
         await pair.RunTicksSync(5);
         Assert.That(hands.ActiveHandEntity, Is.Null);
 
-        await server.WaitPost(() => server.PlayerMan.SetAttachedEntity(pair.Player!, null)); // LuaM
+        await server.WaitPost(() => server.PlayerMan.SetAttachedEntity(pair.Player!, null)); // SCM
         await pair.CleanReturnAsync();
     }
 
     [Test]
     public async Task TestPickUpThenDropInContainer()
     {
-        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true }); // LuaM
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true }); // SCM
         var server = pair.Server;
         var map = await pair.CreateTestMap();
-        var player = await SpawnPlayer(pair, map); // LuaM
+        var player = await SpawnPlayer(pair, map); // SCM
 
         var entMan = server.ResolveDependency<IEntityManager>();
         var sys = entMan.System<SharedHandsSystem>();
@@ -136,7 +136,7 @@ public sealed class HandTests
         Assert.That(hands.ActiveHandEntity, Is.Not.EqualTo(item));
         Assert.That(containerSystem.IsInSameOrNoContainer((player, xform), (item, itemXform)));
 
-        await server.WaitPost(() => server.PlayerMan.SetAttachedEntity(pair.Player!, null)); // LuaM
+        await server.WaitPost(() => server.PlayerMan.SetAttachedEntity(pair.Player!, null)); // SCM
         await pair.CleanReturnAsync();
     }
 }

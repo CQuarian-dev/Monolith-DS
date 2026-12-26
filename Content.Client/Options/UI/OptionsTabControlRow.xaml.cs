@@ -53,7 +53,7 @@ public sealed partial class OptionsTabControlRow : Control
 
     private ValueList<BaseOption> _options;
 
-    internal event Action? StateUpdated; // LuaM
+    internal event Action? StateUpdated; // SCM
 
     public OptionsTabControlRow()
     {
@@ -219,7 +219,7 @@ public sealed partial class OptionsTabControlRow : Control
         DefaultButton.Disabled = !anyModifiedFromDefault;
         ApplyButton.Disabled = !anyModified;
         ResetButton.Disabled = !anyModified;
-        StateUpdated?.Invoke(); // LuaM
+        StateUpdated?.Invoke(); // SCM
     }
 
     private void ApplyButtonPressed(BaseButton.ButtonEventArgs obj)
