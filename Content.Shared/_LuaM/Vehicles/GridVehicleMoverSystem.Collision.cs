@@ -231,7 +231,19 @@ public sealed partial class GridVehicleMoverSystem
                 _crushables.Count == 0 && _mobs.Count == 0 && TryPush(uid, mover, obstacle, pushDelta))
                 return true;
 
-            Ram(uid, mover, obstacle, seats.Driver); // LuaM
+            var plow = 1f;
+            if (pushDelta != Vector2.Zero && mover.CurrentSpeed > 0f &&
+                TryComp<HardpointSlotsComponent>(uid, out var mounts) && mounts.ActivePlowMultiplier > 1f &&
+                !HasComp<DoorComponent>(obstacle) && !IsProtectedGrid(Transform(obstacle)) &&
+                !_tag.HasTag(obstacle, SmashIgnoreTag) && _smashRules.IsPlowable(obstacle) &&
+                Vector2.Dot(_transform.GetWorldPosition(obstacle) - worldPos, worldRot.ToWorldVec()) >= -hullData.Bounds.Bottom - 0.1f)
+            {
+                plow = mounts.ActivePlowMultiplier;
+                if (_net.IsServer && mounts.DemolitionDps > 0f && GetInput(uid, seats).Throttle > 0f)
+                    Demolish(uid, mounts, obstacle, seats.Driver);
+            }
+
+            Ram(uid, mover, obstacle, seats.Driver, plow: plow);
             return false;
         }
 
@@ -693,8 +705,32 @@ public sealed partial class GridVehicleMoverSystem
         return Math.Clamp(MathHelper.RadiansToDegrees(torque / inertia), -MaxImpactSpinDegrees, MaxImpactSpinDegrees);
     }
 
+    // LuaM-start
+    private void Demolish(EntityUid vehicle, HardpointSlotsComponent mounts, EntityUid target, EntityUid? driver)
+    {
+        // Прогрев сбрасываем при смене цели или выходе из контакта. Подшаги движения не умножают урон.
+        var now = _timing.CurTime;
+        if (mounts.PlowTarget != target || now - mounts.LastPlowContact > TimeSpan.FromSeconds(0.15))
+        {
+            mounts.PlowTarget = target;
+            mounts.NextDemolition = now + TimeSpan.FromSeconds(0.5);
+        }
+
+        mounts.LastPlowContact = now;
+        if (now < mounts.NextDemolition)
+            return;
+
+        const float interval = 0.1f;
+        mounts.NextDemolition = now + TimeSpan.FromSeconds(interval);
+        var damage = new DamageSpecifier();
+        damage.DamageDict["Structural"] = mounts.DemolitionDps * interval;
+        DamageObstacle(vehicle, target, driver, damage, out _);
+    }
+    // LuaM-end
+
     // -- Таран: строение получает урон по скорости, сама машина тоже, после чего она упирается и встаёт
-    private void Ram(EntityUid uid, GridVehicleMoverComponent mover, EntityUid target, EntityUid? driver, bool damageObstacle = true)
+    private void Ram(EntityUid uid, GridVehicleMoverComponent mover, EntityUid target, EntityUid? driver,
+        bool damageObstacle = true, float plow = 1f) // LuaM
     {
         if (TryComp<GridVehicleMoverComponent>(target, out var struck))
         {
@@ -713,7 +749,7 @@ public sealed partial class GridVehicleMoverSystem
             (!_net.IsClient || _smashRules.CanPredictDestruction(target)))
         {
             var damage = new DamageSpecifier();
-            damage.DamageDict["Structural"] = speed * mover.RamStructureDamage * _hardpoints.GetStructureDamageMultiplier(uid);
+            damage.DamageDict["Structural"] = speed * mover.RamStructureDamage * _hardpoints.GetStructureDamageMultiplier(uid) * plow;
             var dealt = DamageObstacle(uid, target, driver, damage, out var before);
 
             // Обычный удар всё равно останавливает машину. Убираем разрушенное

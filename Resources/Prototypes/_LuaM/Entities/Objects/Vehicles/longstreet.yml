@@ -1,11 +1,12 @@
+# LuaM-start
 - type: entity
-  parent: LuaMVehicleTank
-  id: LuaMVehicleTankYutani
-  name: M34A2 Longstreet "Yutani" hover tank
-  description: A five-seat heavy hover tank for ground and space operations. The sealed hull protects against vacuum but supplies no breathing gas.
+  abstract: true
+  parent: LuaMVehicleTankBase
+  id: LuaMHoverTankBase
   components:
+# LuaM-end
   - type: Sprite
-    sprite: _LuaM/Structures/Vehicles/Tank/yutani.rsi
+    sprite: _LuaM/Structures/Vehicles/Tank/longstreet.rsi
     layers:
     - map: [ shadow ]
       sprite: _LuaM/Structures/Vehicles/Tank/hover.rsi
@@ -33,16 +34,45 @@
     - map: [ farDrives ]
       sprite: _LuaM/Structures/Vehicles/Tank/hover.rsi
       state: far_drives
+    - sprite: _LuaM/Structures/Vehicles/Tank/hover.rsi # LuaM
+      state: far_drives_trim
     - map: [ armor ] # LuaM
       state: armor
-    - map: [ base ]
+    # LuaM-start
+    - state: armor_trim
+    - map: [ accent ]
+      state: accent
+    # LuaM-end
+    - map: [ base, baked-shadow ] # LuaM
       state: tank_base
+    - map: [ baseTrim ] # LuaM
+      state: tank_base_trim
+    # LuaM-start
+    - map: [ extraArmor ]
+      sprite: _LuaM/Structures/Vehicles/Tank/modules.rsi
+      state: ballistic
+      visible: false
+    - map: [ extraArmorTrim ]
+      sprite: _LuaM/Structures/Vehicles/Tank/modules.rsi
+      state: ballistic_trim
+      visible: false
+    - map: [ extraSupport ]
+      sprite: _LuaM/Structures/Vehicles/Tank/modules.rsi
+      state: overdrive
+      visible: false
+    - map: [ extraSupportTrim ]
+      sprite: _LuaM/Structures/Vehicles/Tank/modules.rsi
+      state: overdrive_trim
+      visible: false
+    # LuaM-end
     - map: [ damaged ]
       state: damaged_frame
       visible: false
     - map: [ drives ]
       sprite: _LuaM/Structures/Vehicles/Tank/hover.rsi
       state: drives
+    - sprite: _LuaM/Structures/Vehicles/Tank/hover.rsi # LuaM
+      state: drives_trim
     - map: [ indicators ]
       sprite: _LuaM/Structures/Vehicles/Tank/hover.rsi
       state: indicators
@@ -53,13 +83,16 @@
       shader: unshaded
       visible: false
   - type: Icon
-    sprite: _LuaM/Structures/Vehicles/Tank/yutani.rsi
+    sprite: _LuaM/Structures/Vehicles/Tank/longstreet.rsi
     state: icon
   - type: InteractionOutline # LuaM
     ignoreIsolatedPixels: true
   - type: VehiclePaint
-    layers: [ base, armor ]
-    accentLayers: [ drives, farDrives ]
+    # LuaM-start
+    layers: [ base, armor, drives, farDrives, extraArmor, extraSupport ]
+    accentLayers: [ accent ]
+    turretTrim: tank_turret_0_trim
+    # LuaM-end
   - type: Fixtures
     fixtures:
       hull:
@@ -73,17 +106,17 @@
           - "-0.98,1.9375"
           - "-1.23,1.6875"
           - "-1.23,-1.6875"
-        density: 1604.6644 # LuaM — сохраняем массу после удлинения контура до 124 пикселей.
+        density: 1604.6644 # LuaM - сохраняем массу после удлинения контура до 124 пикселей.
         mask: [ LargeMobMask ]
         layer: [ LargeMobLayer ]
   - type: Strap
     size: 600
   - type: VehicleSeats
+    gunnerSeat: -1
     driverActions:
     - ActionLuaMVehicleHorn
     - ActionLuaMVehicleSpotlight
     - ActionLuaMVehicleRadar
-    - ActionLuaMVehicleShield
   - type: RadarConsole
     followEntity: true
     noRotate: true # LuaM
@@ -105,10 +138,10 @@
     - 0, 0.69
     - -0.69, 0.69
   - type: VehicleInterior
-    sprite: _LuaM/Structures/Vehicles/Tank/yutani.rsi
+    sprite: _LuaM/Structures/Vehicles/Tank/longstreet.rsi
     state: interior
     fadedAlpha: 0.07
-    fadeLayers: [ shadow, base, damaged ]
+    fadeLayers: [ shadow, base, baseTrim, damaged, extraArmor, extraArmorTrim, extraSupport, extraSupportTrim ] # LuaM
     seatOffsets:
       South: ["17,-23", "-17,-23", "22,23", "0,23", "-22,23"]
       North: ["-17,25", "17,25", "-22,-21", "0,-21", "22,-21"]
@@ -118,7 +151,7 @@
     gravityMultiplier: 0
   - type: HoverVehicle
     thrust: 4
-    maxSpeed: 22.222222 # 80 км/ч
+    maxSpeed: 25 # LuaM - 90 км/ч
     coastDeceleration: 16
     rotationSpeedDegrees: 132
     inertialSteering: true
@@ -146,27 +179,68 @@
     driftMaxDegrees: 21
     driftDrag: 1
   - type: VehicleEngine
-    startSound: /Audio/_LuaM/Vehicles/Yutani/start.ogg
-    stopSound: /Audio/_LuaM/Vehicles/Yutani/stop.ogg
+    startSound: /Audio/_LuaM/Vehicles/Longstreet/start.ogg
+    stopSound: /Audio/_LuaM/Vehicles/Longstreet/stop.ogg
     startDelay: 1.5
     exitDelay: 0.85
     stopFadeDelay: 0
     stopFadeTime: 0.4
-    idleSound: /Audio/_LuaM/Vehicles/Yutani/idle.ogg
-    slowSound: /Audio/_LuaM/Vehicles/Yutani/slow.ogg
-    mediumSound: /Audio/_LuaM/Vehicles/Yutani/medium.ogg
-    fastSound: /Audio/_LuaM/Vehicles/Yutani/fast.ogg
+    idleSound: /Audio/_LuaM/Vehicles/Longstreet/idle.ogg
+    slowSound: /Audio/_LuaM/Vehicles/Longstreet/slow.ogg
+    mediumSound: /Audio/_LuaM/Vehicles/Longstreet/medium.ogg
+    fastSound: /Audio/_LuaM/Vehicles/Longstreet/fast.ogg
     basePitch: 1
     pitchRange: 0.2
   - type: VehicleIntegrity
     maxIntegrity: 5000
+  - type: ExplosionResistance
+    damageCoefficient: 0.5
+  - type: VehicleFuel
+    consumptionPerMinute: 12
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 10000
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalGlassBreak
+      - !type:ExplodeBehavior
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+# LuaM-start
+- type: entity
+  abstract: true
+  parent: LuaMHoverTankBase
+  id: LuaMHoverCombatTank
+  components:
+  - type: ContainerContainer
+    containers:
+      storagebase: !type:Container
+      turret: !type:ContainerSlot
+      armor: !type:ContainerSlot
+      support: !type:ContainerSlot
+  - type: VehicleSeats
+    gunnerSeat: 1
+    driverActions:
+    - ActionLuaMVehicleHorn
+    - ActionLuaMVehicleSpotlight
+    - ActionLuaMVehicleRadar
+    - ActionLuaMVehicleShield
+# LuaM-end
   # LuaM-start
   - type: PersonalShield
     vehicleMounted: true
     visuals:
-      fillLevel: 0.2
+      fillLevel: 0.085
+      lineLevel: 0.32
+      rimLevel: 0.66
+      coreFade: 0.985
       hexDensity: 6
-      pixelGrid: 192
+      pixelGrid: 0
+      alphaBands: 0
       color: "#E0FFFF"
       scale: 1.9
     shield:
@@ -192,89 +266,181 @@
     soundFailToActivate:
       path: /Audio/Machines/button.ogg
   # LuaM-end
-  - type: ExplosionResistance
-    damageCoefficient: 0.5
-  - type: VehicleFuel
-    consumptionPerMinute: 12
-  - type: Destructible
-    thresholds:
-    - trigger:
-        !type:DamageTrigger
-        damage: 10000
-      behaviors:
-      - !type:PlaySoundBehavior
-        sound:
-          collection: MetalGlassBreak
-      - !type:ExplodeBehavior
-      - !type:DoActsBehavior
-        acts: [ "Destruction" ]
-  - type: HardpointSlots
-    family: Longstreet
-    slots:
-    - id: turret
-      hardpointType: Turret
-      startingItem: LuaMYutaniTurret
-      insertDelay: 3
   - type: VehicleTurret
-    sprite: _LuaM/Structures/Vehicles/Tank/yutani.rsi
+    sprite: _LuaM/Structures/Vehicles/Tank/longstreet.rsi
     fadedAlpha: 0.13
     rotationSpeedDegrees: 118.75
     muzzleLength: 2.75
+    # LuaM-start
+    pivotHeightPixels: 10
     weaponPixelOffsets:
-      South: 0, -50
-      North: 0, 30
-      East: 30, 0
-      West: -30, 0
+      South: 0.5, -56
+      North: 0.5, 32
+      East: 29, -13.5
+      West: -29, -13.5
     pixelOffsets:
-      South: 0, 5
-      North: 0, -2
-      East: 1, -2
-      West: -1, -2
+      South: 0, 6
+      North: 0, -6
+      East: -6, 0
+      West: 6, 0
+    # LuaM-end
+# LuaM-start
 
 - type: entity
-  parent: LuaMVehicleTankYutani
-  id: LuaMVehicleTankYutaniOneMan
+  parent: LuaMHoverCombatTank
+  id: LuaMVehicleTankLongstreet
+  name: M34A2 "Longstreet" LTB Cannon
+  description: A five-seat heavy hover tank for ground and space operations. The sealed hull protects against vacuum but supplies no breathing gas.
+  components:
+  - type: HardpointSlots
+    family: Longstreet
+    loadout:
+      turret-cannon: LuaMLongstreetCannon
+    slots:
+    - id: turret
+      hardpointType: Turret
+      startingItem: LuaMLongstreetTurretFrame
+      insertDelay: 3
+    - id: armor
+      hardpointType: Armor
+      visualLayer: extraArmor
+    - id: support
+      hardpointType: Support
+      visualLayer: extraSupport
+
+- type: entity
+  parent: LuaMVehicleTankLongstreet
+  id: LuaMVehicleTankLongstreetOneMan
   suffix: One-man
   components:
   - type: VehicleSeats
     driverIsGunner: true
 
 - type: entity
+  parent: LuaMVehicleTankLongstreet
+  id: LuaMVehicleTankLongstreetMinigun
+  name: M34A2 "Longstreet" LTAAAP Minigun
+  components:
+  - type: Icon
+    sprite: _LuaM/Structures/Vehicles/Tank/loadouts.rsi
+    state: longstreet_minigun
+  - type: HardpointSlots
+    loadout:
+      turret-cannon: LuaMLongstreetMinigun
+
+- type: entity
+  parent: LuaMVehicleTankLongstreetMinigun
+  id: LuaMVehicleTankLongstreetMinigunOneMan
+  suffix: One-man
+  components:
+  - type: VehicleSeats
+    driverIsGunner: true
+
+- type: entity
+  parent: LuaMVehicleTankLongstreet
+  id: LuaMVehicleTankLongstreetAce
+  name: M34A2 "Longstreet" ACE Autocannon
+  components:
+  - type: Icon
+    sprite: _LuaM/Structures/Vehicles/Tank/loadouts.rsi
+    state: longstreet_ace
+  - type: HardpointSlots
+    loadout:
+      turret-cannon: LuaMLongstreetAce
+
+- type: entity
+  parent: LuaMVehicleTankLongstreetAce
+  id: LuaMVehicleTankLongstreetAceOneMan
+  suffix: One-man
+  components:
+  - type: VehicleSeats
+    driverIsGunner: true
+
+- type: entity
+  parent: LuaMVehicleTankLongstreet
+  id: LuaMVehicleTankLongstreetDrgn
+  name: M34A2 "Longstreet" DRGN Flamer
+  components:
+  - type: Icon
+    sprite: _LuaM/Structures/Vehicles/Tank/loadouts.rsi
+    state: longstreet_drgn
+  - type: HardpointSlots
+    loadout:
+      turret-cannon: LuaMLongstreetDrgn
+
+- type: entity
+  parent: LuaMVehicleTankLongstreetDrgn
+  id: LuaMVehicleTankLongstreetDrgnOneMan
+  suffix: One-man
+  components:
+  - type: VehicleSeats
+    driverIsGunner: true
+# LuaM-end
+
+- type: entity
   parent: LuaMTankTurret
-  id: LuaMYutaniTurret
+  id: LuaMLongstreetTurretFrame # LuaM
   name: M34A2 Longstreet turret
   description: A traversable turret with an expanded ammunition rack for the M34A2.
   components:
   - type: Sprite
-    sprite: _LuaM/Structures/Vehicles/Tank/yutani.rsi
-    state: tank_turret_0
+    sprite: _LuaM/Structures/Vehicles/Tank/longstreet.rsi
+    # LuaM-start
+    layers:
+    - state: tank_turret_0
+    - state: tank_turret_0_trim
+    # LuaM-end
     scale: 0.5, 0.5
   - type: HardpointItem
     hardpointType: Turret
     family: Longstreet
+    visualSprite: _LuaM/Structures/Vehicles/Tank/longstreet.rsi # LuaM
   - type: HardpointSlots
     family: Longstreet
     slots:
     - id: turret-cannon
       hardpointType: Cannon
-      startingItem: LuaMYutaniCannon
       insertDelay: 3
+  # LuaM-start
+  - type: ContainerContainer
+    containers:
+      turret-cannon: !type:ContainerSlot
+  # LuaM-end
+
+# LuaM-start
+- type: entity
+  parent: LuaMLongstreetTurretFrame
+  id: LuaMLongstreetTurret
+  suffix: LTB Cannon
+  components:
+  - type: HardpointSlots
+    loadout:
+      turret-cannon: LuaMLongstreetCannon
+# LuaM-end
 
 - type: entity
   parent: LuaMTankCannon
-  id: LuaMYutaniCannon
-  name: M34A2 Longstreet tank cannon
+  id: LuaMLongstreetCannon
+  name: LTB Cannon # LuaM
   description: A tank cannon with storage for 24 shells of each type.
   components:
+  # LuaM-start
+  - type: Sprite
+    sprite: _LuaM/Structures/Vehicles/Tank/weapons.rsi
+    state: ltb_cannon
+  # LuaM-end
   - type: HardpointItem
     hardpointType: Cannon
     family: Longstreet
     visualState: cannon
+    visualSprite: _LuaM/Structures/Vehicles/Tank/longstreet.rsi # LuaM
     muzzleOffsets:
-      South: -1, -82
-      North: -1, 86
-      East: 89, 13
-      West: -89, 13
+      # LuaM-start
+      South: 0, -88
+      North: 0, 88
+      East: 88, 0
+      West: -88, 0
+      # LuaM-end
   - type: VehicleShellMagazine
     loadedSound: /Audio/Weapons/Guns/Cock/batrifle_cock.ogg
     switchSound: /Audio/Weapons/Guns/Cock/shotgun_open.ogg

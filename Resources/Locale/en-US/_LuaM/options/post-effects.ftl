@@ -4,6 +4,12 @@ ui-options-luam-glow-tooltip = Soft halo around lamps, screens, lasers and fire.
 ui-options-luam-glow-intensity = Glow strength
 ui-options-luam-glow-streaks = Anamorphic streaks
 ui-options-luam-glow-streaks-tooltip = Horizontal streaks from the brightest lights, like in films.
+# LuaM-start
+ui-options-luam-color-bleed = Color bleed
+ui-options-luam-color-bleed-tooltip = Bright displays and lamps cast a hint of color on nearby surfaces.
+ui-options-luam-soft-highlights = Soft highlights
+ui-options-luam-soft-highlights-tooltip = Preserves detail in bright lamps and screens when glow is strong.
+# LuaM-end
 ui-options-luam-heat-haze = Heat haze
 ui-options-luam-heat-haze-tooltip = Shimmering air above fire, hot gas, firing thrusters and explosions. Turned off by Reduce motion of visual effects.
 ui-options-luam-shockwaves = Shockwaves
@@ -14,8 +20,20 @@ ui-options-luam-speed-blur = Space speed streaks
 ui-options-luam-speed-blur-tooltip = At high speed streaks of space dust rush past the ship. Turned off by Reduce motion of visual effects.
 ui-options-luam-damage-aberration = Damage aberration
 ui-options-luam-damage-aberration-tooltip = A short colour split at the screen edges when you are hurt or an EMP goes off nearby. Turned off by Reduce motion of visual effects.
+ui-options-scp-vignette = SCP vignette
+ui-options-scp-vignette-tooltip = Darkens the view progressively towards the edges. Works independently of "Vignette and grain".
 ui-options-luam-film-grain = Vignette and grain
 ui-options-luam-film-grain-tooltip = Slightly darker screen corners and faint film grain.
+# LuaM-start
+ui-options-luam-film-tone = Midtone contrast
+ui-options-luam-film-tone-tooltip = Brings out the difference between light and dark details. Works with vignette and grain turned off.
+ui-options-luam-light-scattering = Light scattering
+ui-options-luam-light-scattering-tooltip = Adds a faint haze in the air around lamps.
+ui-options-luam-metal-floor-sheen = Metal floor sheen
+ui-options-luam-metal-floor-sheen-tooltip = Lamps cast colored highlights on metal floors.
+ui-options-luam-puddle-ripples = Puddle ripples
+ui-options-luam-puddle-ripples-tooltip = Gentle waves shade the liquid and distort reflections if enabled. Ripples stay still when "Reduce motion of visual effects" is enabled.
+# LuaM-end
 ui-options-luam-puddle-reflections = Puddle reflections
 ui-options-luam-puddle-reflections-tooltip = Puddles reflect nearby standing creatures.
 ui-options-luam-dust-motes = Dust in light
@@ -38,3 +56,40 @@ ui-options-luam-contact-shadows = Object contact shadows
 ui-options-luam-contact-shadows-tooltip = Soft shadows beneath furniture, machinery and items on the floor.
 ui-options-luam-item-glow = Item glow
 ui-options-luam-item-glow-tooltip = Colored halos around luminous details on items and machinery. Works even when global glow is off.
+
+# LuaM-start
+ui-options-luam-ambient-occlusion = Ambient occlusion
+ui-options-luam-glow-summary = adds a halo around bright lights
+ui-options-luam-glow-intensity-summary = adjusts halo brightness
+ui-options-luam-glow-streaks-summary = stretch bright lights into horizontal streaks
+ui-options-luam-color-bleed-summary = tints surfaces near lamps and screens
+ui-options-luam-soft-highlights-summary = preserve detail in bright light
+ui-options-luam-item-glow-summary = adds halos around indicators and luminous parts
+ui-options-luam-heat-haze-summary = distorts the view above fire and thrusters
+ui-options-luam-shockwaves-summary = send a ring of distortion out from explosions
+ui-options-luam-projectile-trails-summary = leave a fading trail behind bullets and thrown items
+ui-options-luam-speed-blur-summary = show dust rushing past the ship at high speed
+ui-options-luam-damage-aberration-summary = briefly splits colors after injury or an EMP
+ui-options-luam-vignette-summary = darkens the view toward the screen edges
+ui-options-luam-film-grain-summary = add fine grain and darken the corners
+ui-options-luam-film-tone-summary = brings out light and dark details
+ui-options-luam-dust-motes-summary = shows dust drifting through lamplight
+ui-options-luam-light-scattering-summary = adds a faint haze around lamps
+ui-options-luam-metal-floor-sheen-summary = reflects the color of nearby lamps
+ui-options-luam-puddle-reflections-summary = show nearby creatures reflected in puddles
+ui-options-luam-puddle-ripples-summary = make liquid surfaces and reflections ripple gently
+ui-options-luam-entity-shadows-summary = follow the direction of lamps and sunlight
+ui-options-luam-ambient-occlusion-summary = shades the floor along walls and in corners
+ui-options-luam-contact-shadows-summary = add shadows under furniture, machinery and items
+ui-options-luam-blood-effects-summary = shows blood sprays and stains on walls
+ui-options-luam-laser-effects-summary = add beam glow and sparks on impact
+ui-options-luam-thruster-effects-summary = show flickering exhaust from active thrusters
+ui-options-luam-hit-flash-summary = briefly lights up injured creatures in red
+ui-options-luam-shader-fire-summary = changes flame color with gas temperature
+ui-options-luam-puddle-flames-summary = flicker at varying heights over burning puddles
+# LuaM-end
+
+ui-options-filter-label = Scaling filter
+ui-options-filter-tooltip = When stretching the view to a fractional scale, Nearest keeps pixel edges sharp and Bilinear smooths them. Integer scaling always uses Nearest.
+ui-options-filter-nearest = Nearest (no smoothing)
+ui-options-filter-bilinear = Bilinear (smoothed)

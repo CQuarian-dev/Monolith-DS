@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Client.Parallax;
+using Content.Client._Lua.Shuttles; // LuaM
 using Content.Client._LuaM.Parallax; // LuaM
 using Content.Shared._FarHorizons.StarSystem;
 using Content.Shared._FarHorizons.StarSystem.Helpers;
@@ -156,6 +157,11 @@ public sealed class StarOverlay : Overlay
             return null;
         
         var shader = shaderProto.InstanceUnique();
+
+        // LuaM-start
+        if (star.Shader == "GalaxyStar")
+            shader.SetParameter("noise_tex", NebulaRadarDraw.GetNoise());
+        // LuaM-end
 
         var starPos = star.Position;
         var starColor = new Vector3(star!.Color.R, star!.Color.G, star!.Color.B);

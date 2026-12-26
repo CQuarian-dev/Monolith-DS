@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Client.Light;
+using Content.Shared.Maps; // LuaM
 using Robust.Client.ComponentTrees;
 using Robust.Client.Graphics;
 using Robust.Shared.Enums;
@@ -29,18 +30,32 @@ public sealed partial class DustMotesOverlay : Overlay
     private readonly LightTreeSystem _lightTree;
     private readonly HashSet<Entity<SharedPointLightComponent, TransformComponent>> _lights = new();
     private readonly List<(Vector2 Position, float Radius)> _sources = new();
-    private readonly Dictionary<Vector2i, Vector4> _tiles = new();
+    // LuaM-start
+    private readonly TurfSystem _turf;
+    private readonly Dictionary<Vector2i, (Vector4 Air, Vector4 Metal)> _tiles = new();
+    private readonly List<(Vector2 Position, Vector4 Air, Vector4 Metal)> _visible = new();
+    private readonly List<(Matrix3x2 Transform, float Size, int End)> _batches = new();
+    // LuaM-end
     private readonly DrawVertexUV2DColor[] _vertices = new DrawVertexUV2DColor[6 * 256];
     private List<Entity<MapGridComponent>> _grids = new();
     private ScreenWorldMapping _mapping;
 
-    public override OverlaySpace Space => OverlaySpace.WorldSpaceBelowFOV;
+    // LuaM-start
+    public bool Motes;
+    public bool Scattering;
+    public bool MetalSheen;
+
+    public override OverlaySpace Space =>
+        (MetalSheen ? OverlaySpace.WorldSpaceBelowEntities : 0) |
+        (Motes || Scattering ? OverlaySpace.WorldSpaceBelowFOV : 0);
+    // LuaM-end
 
     public DustMotesOverlay()
     {
         IoCManager.InjectDependencies(this);
         _shader = _prototypes.Index(Shader).InstanceUnique();
         _maps = _entities.System<SharedMapSystem>();
+        _turf = _entities.System<TurfSystem>(); // LuaM
         _lightTree = _entities.System<LightTreeSystem>();
         _transforms = _entities.System<SharedTransformSystem>();
         ZIndex = 999;
@@ -64,53 +79,44 @@ public sealed partial class DustMotesOverlay : Overlay
         if (!_overlays.TryGetOverlay<BeforeLightTargetOverlay>(out var before))
             return;
 
-        _sources.Clear();
-        _lightTree.QueryAabb(_lights, args.MapId, args.WorldAABB);
-        foreach (var (_, light, transform) in _lights)
-        {
-            if (!light.Enabled || light.ContainerOccluded || light.Energy <= 0f || light.Radius <= 1f)
-                continue;
-
-            var (position, rotation) = _transforms.GetWorldPositionRotation(transform);
-            // Long headlight beams should only pick up nearby dust.
-            _sources.Add((position + rotation.RotateVec(light.Offset), MathF.Min(3f, light.Radius * 0.65f)));
-        }
-        _lights.Clear();
-        if (_sources.Count == 0)
+        // LuaM-start
+        // Clyde draws the floor first, then sprites, then the air in the same viewport.
+        var floor = args.Space == OverlaySpace.WorldSpaceBelowEntities;
+        if (floor || !MetalSheen)
+            GatherTiles(args);
+        if (_visible.Count == 0)
             return;
 
-        // Sample the same central crop as AfterLightTargetOverlay, before point lights were added.
         var lighting = args.Viewport.LightRenderTarget;
         var background = before.GetCachedForViewport(args.Viewport).EnlargedLightTarget;
         _shader.SetParameter("lightTexture", lighting.Texture);
         _shader.SetParameter("backgroundTexture", background.Texture);
         _shader.SetParameter("backgroundScale", (Vector2) lighting.Size / (Vector2) background.Size);
         _shader.SetParameter("pixelsPerMeter", _mapping.PixelsPerMeter);
-        var seconds = _timing.RealTime.TotalSeconds;
-        _shader.SetParameter("time", (float) (seconds % TimePeriod));
-        _shader.SetParameter("epoch", (float) Math.Floor(seconds / TimePeriod));
+        _shader.SetParameter("metalPass", floor ? 1f : 0f);
+        _shader.SetParameter("scatter", Scattering ? 1f : 0f);
+        _shader.SetParameter("motes", Motes ? 1f : 0f);
+        if (!floor && Motes)
+        {
+            var seconds = _timing.RealTime.TotalSeconds;
+            _shader.SetParameter("time", (float) (seconds % TimePeriod));
+            _shader.SetParameter("epoch", (float) Math.Floor(seconds / TimePeriod));
+        }
 
         var world = args.WorldHandle;
         world.UseShader(_shader);
-        _grids.Clear();
-        _maps.FindGridsIntersecting(args.MapId, args.WorldAABB, ref _grids);
-        foreach (var grid in _grids)
+        var i = 0;
+        foreach (var (matrix, tileSize, end) in _batches)
         {
-            var (_, _, matrix, inverse) = _transforms.GetWorldPositionRotationMatrixWithInv(grid.Owner);
-            var view = inverse.TransformBox(args.WorldBounds);
-            var tileSize = grid.Comp.TileSize;
-            _tiles.Clear();
-            foreach (var (position, radius) in _sources)
-                CoverTiles(Vector2.Transform(position, inverse), radius, tileSize, view);
-
             world.SetTransform(matrix);
             var count = 0;
-            foreach (var (index, weights) in _tiles)
+            for (; i < end; i++)
             {
-                if (!_maps.TryGetTileRef(grid.Owner, grid.Comp, index, out var tile) || tile.Tile.IsEmpty)
+                var (p, air, metal) = _visible[i];
+                var weights = floor ? metal : air;
+                if (weights == Vector4.Zero)
                     continue;
-
-                var p = (Vector2) index * tileSize;
+                // LuaM-end
                 var a = Vertex(p, weights.X);
                 var b = Vertex(p + new Vector2(tileSize, 0), weights.Y);
                 var c = Vertex(p + new Vector2(tileSize), weights.Z);
@@ -136,6 +142,70 @@ public sealed partial class DustMotesOverlay : Overlay
         world.UseShader(null);
     }
 
+    // LuaM-start
+    private void GatherTiles(in OverlayDrawArgs args)
+    {
+        _visible.Clear();
+        _batches.Clear();
+        // LuaM-end
+        _sources.Clear();
+        _lightTree.QueryAabb(_lights, args.MapId, args.WorldAABB);
+        foreach (var (_, light, transform) in _lights)
+        {
+            if (!light.Enabled || light.ContainerOccluded || light.Energy <= 0f || light.Radius <= 1f)
+                continue;
+
+            var (position, rotation) = _transforms.GetWorldPositionRotation(transform);
+            // Long headlight beams should only pick up nearby dust.
+            _sources.Add((position + rotation.RotateVec(light.Offset), MathF.Min(3f, light.Radius * 0.65f)));
+        }
+        _lights.Clear();
+        if (_sources.Count == 0)
+            return;
+
+        _grids.Clear();
+        _maps.FindGridsIntersecting(args.MapId, args.WorldAABB, ref _grids);
+        foreach (var grid in _grids)
+        {
+            var (_, _, matrix, inverse) = _transforms.GetWorldPositionRotationMatrixWithInv(grid.Owner);
+            var view = inverse.TransformBox(args.WorldBounds);
+            var tileSize = grid.Comp.TileSize;
+            _tiles.Clear();
+            foreach (var (position, radius) in _sources)
+                CoverTiles(Vector2.Transform(position, inverse), radius, tileSize, view);
+
+            // LuaM-start
+            var start = _visible.Count;
+            foreach (var (index, weights) in _tiles)
+            {
+                if (!_maps.TryGetTileRef(grid.Owner, grid.Comp, index, out var tile) || tile.Tile.IsEmpty)
+                    continue;
+
+                var metal = weights.Metal;
+                if (metal != Vector4.Zero && !IsMetal(_turf.GetContentTileDefinition(tile)))
+                    metal = Vector4.Zero;
+                if (metal != Vector4.Zero || Motes || Scattering)
+                    _visible.Add(((Vector2) index * tileSize, weights.Air, metal));
+            }
+
+            if (_visible.Count != start)
+                _batches.Add((matrix, tileSize, _visible.Count));
+        }
+    }
+
+    private static bool IsMetal(ContentTileDefinition tile)
+    {
+        if (tile.Transparent || tile.MapAtmosphere)
+            return false;
+
+        var id = tile.ID;
+        return id.StartsWith("FloorSteel", StringComparison.Ordinal) ||
+               id.StartsWith("FloorShuttle", StringComparison.Ordinal) ||
+               id is "FloorReinforced" or "FloorReinforcedHardened" or "FloorMetalDiamond" or
+                   "FloorHull" or "FloorHullReinforced" or "FloorGold" or "FloorSilver" or "Plating" or "PlatingBrass";
+    }
+    // LuaM-end
+
     // Merge the four corner weights before drawing. Overlapping lamps never draw a tile twice.
     private void CoverTiles(Vector2 center, float radius, float tileSize, Box2 view)
     {
@@ -156,7 +226,13 @@ public sealed partial class DustMotesOverlay : Overlay
                 continue;
 
             _tiles.TryGetValue(index, out var previous);
-            _tiles[index] = Vector4.Max(previous, weights);
+            // LuaM-start
+            // A narrower lobe across the grain stays aligned with the ship as it rotates.
+            var metal = previous.Metal;
+            if (MetalSheen)
+                metal = Vector4.Max(metal, weights - 2.8f * u * u / (radius * radius));
+            _tiles[index] = (Vector4.Max(previous.Air, weights), metal);
+            // LuaM-end
         }
     }
 

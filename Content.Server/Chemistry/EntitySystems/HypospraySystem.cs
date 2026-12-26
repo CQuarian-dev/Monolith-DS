@@ -15,6 +15,10 @@ using Content.Shared.Weapons.Melee.Events;
 using Content.Server.Body.Components;
 using System.Linq;
 using Robust.Server.Audio;
+// LuaM-start
+using Robust.Shared.Containers;
+using Robust.Shared.Prototypes;
+// LuaM-end
 using Content.Shared.DoAfter; // Frontier
 
 namespace Content.Server.Chemistry.EntitySystems;
@@ -22,11 +26,20 @@ namespace Content.Server.Chemistry.EntitySystems;
 public sealed partial class HypospraySystem : SharedHypospraySystem
 {
     [Dependency] private AudioSystem _audio = default!;
-    [Dependency] private SharedDoAfterSystem _doAfter = default!; // Frontier - Upstream: #30704 - MIT
+    // LuaM-start
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    // LuaM-end
 
     public override void Initialize()
     {
         base.Initialize();
+
+        // LuaM-start
+        SubscribeLocalEvent<HyposprayComponent, EntInsertedIntoContainerMessage>(OnSlotChanged);
+        SubscribeLocalEvent<HyposprayComponent, EntRemovedFromContainerMessage>(OnSlotChanged);
+        SubscribeLocalEvent<FitsInDispenserComponent, SolutionContainerChangedEvent>(OnVialChanged);
+        // LuaM-end
 
         SubscribeLocalEvent<HyposprayComponent, AfterInteractEvent>(OnAfterInteract);
         SubscribeLocalEvent<HyposprayComponent, MeleeHitEvent>(OnAttack);
@@ -34,9 +47,38 @@ public sealed partial class HypospraySystem : SharedHypospraySystem
         SubscribeLocalEvent<HyposprayComponent, HyposprayDoAfterEvent>(OnDoAfter); // Frontier - Upstream: #30704 - MIT
     }
 
+    // LuaM-start
+    private void OnSlotChanged(EntityUid uid, HyposprayComponent component, ContainerModifiedMessage args)
+    {
+        if (args.Container.ID != component.VialSlot)
+            return;
+
+        CancelInjection(component);
+        TryGetSolution((uid, component), out _, out var solution);
+        UpdateFill(uid, solution);
+    }
+
+    private void OnVialChanged(Entity<FitsInDispenserComponent> vial, ref SolutionContainerChangedEvent args)
+    {
+        if (args.SolutionId != vial.Comp.Solution)
+            return;
+
+        var parent = Transform(vial).ParentUid;
+        if (TryComp(parent, out HyposprayComponent? hypo) && hypo.VialSlot != null)
+            UpdateFill(parent, args.Solution);
+    }
+
+    private void UpdateFill(EntityUid uid, Solution? solution)
+    {
+        _appearance.SetData(uid, SolutionContainerVisuals.FillFraction, solution?.FillFraction ?? 0f);
+        _appearance.SetData(uid, SolutionContainerVisuals.Color, solution?.GetColor(_prototypes) ?? Color.Transparent);
+    }
+    // LuaM-end
+
     // Frontier - Upstream: #30704 - MIT
     private void OnDoAfter(Entity<HyposprayComponent> entity, ref HyposprayDoAfterEvent args)
     {
+        entity.Comp.ActiveInjection = null; // LuaM
         if (args.Cancelled || args.Handled || args.Args.Target == null)
             return;
 
@@ -46,6 +88,12 @@ public sealed partial class HypospraySystem : SharedHypospraySystem
 
     private bool TryUseHypospray(Entity<HyposprayComponent> entity, EntityUid target, EntityUid user)
     {
+        // LuaM-start
+        var usesVial = entity.Comp.VialSlot != null;
+        if (usesVial && (_useDelay.IsDelayed(entity.Owner) || !EligibleEntity(target, EntityManager, entity.Comp)))
+            return false;
+        // LuaM-end
+
         // if target is ineligible but is a container, try to draw from the container
         if (!EligibleEntity(target, EntityManager, entity)
             && _solutionContainers.TryGetDrawableSolution(target, out var drawableSolution, out _))
@@ -54,7 +102,7 @@ public sealed partial class HypospraySystem : SharedHypospraySystem
         }
 
         // Frontier - Upstream: #30704 - MIT
-        if (entity.Comp.DoAfterTime > 0 && target != user)
+        if (entity.Comp.DoAfterTime > 0 && (target != user || usesVial)) // LuaM
         {
             // Is the target a mob? If yes, use a do-after to give them time to respond.
             if (HasComp<MobStateComponent>(target) || HasComp<BloodstreamComponent>(target))
@@ -62,15 +110,20 @@ public sealed partial class HypospraySystem : SharedHypospraySystem
                 //If the injection would fail the doAfter can be skipped at this step
                 if (InjectionFailureCheck(entity, target, user, out _, out _, out _, out _))
                 {
-                    _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, user, entity.Comp.DoAfterTime, new HyposprayDoAfterEvent(), entity.Owner, target: target, used: entity.Owner)
+                    // LuaM-start
+                    var action = new DoAfterArgs(EntityManager, user, entity.Comp.DoAfterTime, new HyposprayDoAfterEvent(), entity.Owner, target: target, used: entity.Owner)
                     {
-                        BreakOnMove = true,
+                        MultiplyDelay = !usesVial,
+                        BreakOnMove = !usesVial,
                         BreakOnWeightlessMove = false,
-                        BreakOnDamage = true,
+                        BreakOnDamage = !usesVial,
                         NeedHand = true,
                         BreakOnHandChange = true,
-                        //Hidden = true // Frontier: if supporting this, should be configurable
-                    });
+                        DuplicateCondition = usesVial ? DuplicateConditions.SameTool : DuplicateConditions.All,
+                    };
+                    if (_doAfter.TryStartDoAfter(action, out var id) && usesVial)
+                        entity.Comp.ActiveInjection = id;
+                    // LuaM-end
                 }
                 return true;
             }
@@ -84,6 +137,15 @@ public sealed partial class HypospraySystem : SharedHypospraySystem
     {
         if (args.Handled)
             return;
+
+        // LuaM-start
+        if (entity.Comp.VialSlot != null)
+        {
+            args.ApplyDelay = false;
+            args.Handled = TryUseHypospray(entity, args.User, args.User);
+            return;
+        }
+        // LuaM-end
 
         args.Handled = TryDoInject(entity, args.User, args.User);
     }
@@ -104,7 +166,12 @@ public sealed partial class HypospraySystem : SharedHypospraySystem
         if (entity.Comp.PreventCombatInjection) // Frontier
             return; // Frontier
 
-        TryDoInject(entity, args.HitEntities.First(), args.User);
+        // LuaM-start
+        if (entity.Comp.VialSlot != null)
+            TryUseHypospray(entity, args.HitEntities.First(), args.User);
+        else
+            TryDoInject(entity, args.HitEntities.First(), args.User);
+        // LuaM-end
     }
 
     public bool TryDoInject(Entity<HyposprayComponent> entity, EntityUid target, EntityUid user)
@@ -275,7 +342,7 @@ public sealed partial class HypospraySystem : SharedHypospraySystem
         targetSolution = null;
         returnValue = false;
 
-        if (!_solutionContainers.TryGetSolution(entity.Owner, entity.Comp.SolutionName, out hypoSpraySoln, out var hypoSpraySolution) || hypoSpraySolution.Volume == 0)
+        if (!TryGetSolution(entity, out hypoSpraySoln, out var hypoSpraySolution) || hypoSpraySolution.Volume == 0) // LuaM
         {
             _popup.PopupEntity(Loc.GetString("hypospray-component-empty-message"), target, user);
             returnValue = true;
@@ -288,6 +355,15 @@ public sealed partial class HypospraySystem : SharedHypospraySystem
             returnValue = false;
             return false;
         }
+
+        // LuaM-start
+        if (entity.Comp.VialSlot != null && targetSolution.AvailableVolume <= 0)
+        {
+            _popup.PopupEntity(Loc.GetString("hypospray-component-transfer-already-full-message", ("owner", target)), target, user);
+            returnValue = true;
+            return false;
+        }
+        // LuaM-end
 
         return true;
     }

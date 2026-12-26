@@ -6,6 +6,11 @@
 
 using Content.Server.Corvax.TTS;
 using Content.Shared.CCVar;
+// LuaM-start
+using Moq;
+using Robust.Shared.Network;
+using Robust.Shared.Player;
+// LuaM-end
 using Robust.Shared.GameObjects;
 using Robust.Shared.Configuration;
 
@@ -14,6 +19,23 @@ namespace Content.IntegrationTests.Tests._LuaM;
 [TestFixture]
 public sealed class TtsRadioOptOutTest
 {
+    // LuaM-start
+    [Test]
+    public void DelayedAnnouncementSkipsDisconnectedSession()
+    {
+        var channel = new Mock<INetChannel>();
+        var session = new Mock<ICommonSession>();
+        session.SetupGet(s => s.Channel).Returns(channel.Object);
+        channel.SetupGet(c => c.IsConnected).Returns(true);
+        var recipients = Filter.SinglePlayer(session.Object);
+        Assert.That(TTSSystem.ConnectedRecipients(recipients).Count, Is.EqualTo(1));
+
+        channel.SetupGet(c => c.IsConnected).Returns(false);
+        Assert.That(TTSSystem.ConnectedRecipients(recipients).Count, Is.Zero);
+        Assert.That(recipients.Count, Is.EqualTo(1));
+    }
+    // LuaM-end
+
     [Test]
     public async Task ServerLearnsThatRadioVoicesAreOff()
     {

@@ -7,6 +7,7 @@ using Content.Client.Effects; // LuaM
 using Content.Client.UserInterface.Systems.Alerts.Controls;
 using Content.Client.UserInterface.Systems.Alerts.Widgets;
 using Content.Shared._LuaM.Buckle;
+using Content.Shared._Mono.PersonalShield; // LuaM
 using Content.Shared._LuaM.Vehicles;
 using Content.Shared._LuaM.Vehicles.Components;
 using Content.Shared.Buckle;
@@ -35,7 +36,7 @@ namespace Content.IntegrationTests.Tests._LuaM;
 public sealed class VehicleClientTests
 {
     [TestCase("LuaMVehicleTank", 0f)]
-    [TestCase("LuaMVehicleTankYutani", 600f)]
+    [TestCase("LuaMVehicleTankLongstreet", 600f)]
     public async Task HudFollowsSeatAndBuckleAlertShows(string proto, float shieldCapacity)
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, DummyTicker = false });
@@ -81,10 +82,21 @@ public sealed class VehicleClientTests
             Assert.That(panel.ShieldCharge, Is.EqualTo(shieldCapacity));
 
             // LuaM-start
+            var hud = clientUi.GetUIController<VehicleDashboardUIController>();
+            if (shieldCapacity == 0f)
+            {
+                // Та же панель могла остаться от машины с активным щитом.
+                panel.ShieldCapacity = panel.ShieldCharge = 600f;
+                panel.ShieldUp = true;
+                hud.FrameUpdate(new FrameEventArgs(1f / 60f));
+                Assert.That(panel.ShieldCapacity, Is.Zero);
+                Assert.That(panel.ShieldCharge, Is.Zero);
+                Assert.That(panel.ShieldUp, Is.False);
+            }
+
             var hull = clientEntMan.GetEntity(netTank);
             if (clientEntMan.HasComponent<HoverVehicleComponent>(hull))
             {
-                var hud = clientUi.GetUIController<VehicleDashboardUIController>();
                 var mover = clientEntMan.GetComponent<GridVehicleMoverComponent>(hull);
                 var physics = client.System<Robust.Shared.Physics.Systems.SharedPhysicsSystem>();
                 var forward = client.System<SharedTransformSystem>().GetWorldRotation(hull).ToWorldVec();
@@ -852,6 +864,7 @@ public sealed class VehicleClientTests
 
     [TestCase("LuaMVehicleTank")]
     [TestCase("LuaMVehicleTankSyndicate")]
+    [TestCase("LuaMVehicleTankFV150H")] // LuaM
     public async Task TankHeadlightsFollowSpotlight(string proto)
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, DummyTicker = false });
@@ -1012,7 +1025,9 @@ public sealed class VehicleClientTests
     [TestCase("passenger", -2.5f, "Railing")]
     [TestCase("driver", -2.5f, "WallSolid")]
     [TestCase("driver", -2.5f, "WindowReinforcedDirectional")]
-    public async Task SportRamPlaysEachImpactOnce(string role, float firstY, string prototype = "N14BarricadeSandbagSingle")
+    [TestCase("driver", -2.5f, "Railing", "LuaMVehicleTankLongstreetOneMan")]
+    public async Task SportRamPlaysEachImpactOnce(string role, float firstY,
+        string prototype = "N14BarricadeSandbagSingle", string vehicle = "LuaMVehicleSport")
     {
         var driving = role == "driver";
         var railing = prototype == "Railing";
@@ -1033,7 +1048,7 @@ public sealed class VehicleClientTests
                 maps.SetTile(map.Grid, map.Grid.Comp, new Vector2i(x, y), map.Tile.Tile);
 
             var start = new EntityCoordinates(map.Grid, 0.5f, 0.5f);
-            car = entities.SpawnEntity("LuaMVehicleSport", start);
+            car = entities.SpawnEntity(vehicle, start);
             var buckle = server.System<SharedBuckleSystem>();
             if (!driving)
             {
@@ -1060,7 +1075,7 @@ public sealed class VehicleClientTests
         await server.WaitPost(() =>
         {
             var mover = entities.GetComponent<GridVehicleMoverComponent>(car);
-            mover.CurrentSpeed = 16f;
+            mover.CurrentSpeed = MathF.Min(16f, mover.MaxSpeed);
             entities.Dirty(car, mover);
         });
 
@@ -1263,7 +1278,7 @@ public sealed class VehicleClientTests
 
     // LuaM-start
     [TestCase("LuaMVehicleSport", 600)]
-    [TestCase("LuaMVehicleTankYutani", 5000)]
+    [TestCase("LuaMVehicleTankLongstreet", 5000)]
     public async Task WreckStopsEngineAndRepairRestartsItWithDriver(string proto, int damageAtWreck)
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, DummyTicker = false });
@@ -1285,11 +1300,15 @@ public sealed class VehicleClientTests
             {
                 var vehicle = client.EntMan.GetEntity(net);
                 Assert.That(client.EntMan.GetComponent<VehicleEngineComponent>(vehicle).EngineOn, Is.EqualTo(running));
-                if (proto == "LuaMVehicleTankYutani")
+                if (proto == "LuaMVehicleTankLongstreet")
                 {
                     var sprite = client.EntMan.GetComponent<SpriteComponent>(vehicle);
-                    Assert.That(sprite.Offset.Length(), Is.EqualTo(running ? 0.25f : 0f).Within(0.001f));
-                    Assert.That(client.System<SpriteSystem>().TryGetLayer((vehicle, sprite), "exhaust", out var jets, false));
+                    var sprites = client.System<SpriteSystem>();
+                    var landedOffset = 3f / VehicleTurretSystem.PixelsPerMeter;
+                    Assert.That(sprite.Offset.Length(), Is.EqualTo(running ? 0f : landedOffset).Within(0.001f));
+                    Assert.That(sprites.TryGetLayer((vehicle, sprite), "shadow", out var shadow, false));
+                    Assert.That(shadow!.Offset.Length(), Is.EqualTo(running ? 0.25f : 0f).Within(0.001f));
+                    Assert.That(sprites.TryGetLayer((vehicle, sprite), "exhaust", out var jets, false));
                     Assert.That(jets!.Visible, Is.EqualTo(running));
                 }
                 var loops = client.EntMan.EntityQueryEnumerator<AudioComponent, TransformComponent>();
@@ -1373,15 +1392,19 @@ public sealed class VehicleClientTests
     // LuaM-start
     [TestCase("LuaMVehicleSPPVanOneMan", "LuaMSPPVanMuzzleFlash", 5.5f, -4f)]
     [TestCase("LuaMVehicleBuggyOneMan", "MuzzleFlashEffect", 5.5f, 13f)]
-    // M34A2: опора башни при курсе на запад (-1, -2) плюс срез LTB на юг (-1, -82).
-    [TestCase("LuaMVehicleTankYutaniOneMan", "MuzzleFlashEffect", -2f, -84f)]
+    // M34A2 едет на запад и стреляет на восток. Опора (6, 10), срез в 88 пикселях от оси.
+    [TestCase("LuaMVehicleTankLongstreetOneMan", "MuzzleFlashEffect", 94f, 10f)]
+    [TestCase("LuaMVehicleTankTyphoonAceOneMan", "MuzzleFlashEffect", 88f, 10f)]
+    [TestCase("LuaMVehicleTankSSP2BastionRailgunOneMan", "MuzzleFlashEffect", 94f, 10f)]
     public async Task MovingTurretFiresFromVisibleBarrel(string prototype, string flashId, float barrelX, float barrelY)
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, DummyTicker = false });
         var (server, client) = pair;
         var driver = await PlaceRiderOnTestGrid(pair);
         // Опережение корпуса на экране водителя превышает старую отсечку в два тайла.
-        var bias = prototype == "LuaMVehicleTankYutaniOneMan" ? 0.24f : 0.12f;
+        var hoverTank = prototype.StartsWith("LuaMVehicleTank");
+        var ringOffset = barrelX - 88f;
+        var bias = hoverTank ? 0.24f : 0.12f;
         await client.WaitPost(() => client.CfgMan.SetCVar(Robust.Shared.CVars.NetPredictLagBias, bias));
         var em = server.EntMan;
         var ce = client.EntMan;
@@ -1409,12 +1432,20 @@ public sealed class VehicleClientTests
             Assert.That(server.System<SharedBuckleSystem>().TryBuckle(driver, driver, car));
             em.GetComponent<StrapSlotsComponent>(car).Requested.Remove(driver);
             em.EventBus.RaiseLocalEvent(car, new VehicleTurretControlActionEvent { Performer = driver });
+            if (hoverTank)
+            {
+                // На первом кадре выстрела стрелок уже навёл башню и видит боковой ракурс.
+                server.System<SharedTransformSystem>().SetLocalRotationNoLerp(car, Direction.West.ToAngle());
+                var turret = em.GetComponent<VehicleTurretComponent>(car);
+                turret.Rotation = Direction.East.ToAngle();
+                em.Dirty(car, turret);
+            }
             netCar = em.GetNetEntity(car);
         });
         await pair.RunTicksSync(16);
         await server.WaitAssertion(() =>
         {
-            // Корпус едет на запад, башня стреляет на юг.
+            // Корпус едет на запад.
             var tr = em.GetComponent<TransformComponent>(car);
             server.System<SharedTransformSystem>().SetLocalRotationNoLerp(car, Angle.FromDegrees(-90));
             var mover = em.GetComponent<GridVehicleMoverComponent>(car);
@@ -1428,8 +1459,9 @@ public sealed class VehicleClientTests
             mover.CurrentSpeed = mover.MaxSpeed;
             em.Dirty(car, mover);
             var turret = em.GetComponent<VehicleTurretComponent>(car);
-            turret.Rotation = Angle.Zero;
-            turret.AimOffset = server.System<VehicleTurretSystem>().GetAimPivot((car, turret), tr) - Vector2.UnitY * 8f;
+            turret.Rotation = hoverTank ? Direction.East.ToAngle() : Angle.Zero;
+            turret.AimOffset = server.System<VehicleTurretSystem>().GetAimPivot((car, turret), tr) +
+                               turret.Rotation.ToWorldVec() * 8f;
             em.Dirty(car, turret);
             Assert.That(guns.TryGetGun(driver, out var gun, out var weapon));
             guns.AttemptShoot(driver, gun, weapon!, tr.Coordinates.Offset(turret.AimOffset.Value));
@@ -1492,11 +1524,12 @@ public sealed class VehicleClientTests
                     cx.SetLocalRotationNoLerp(vehicle, Angle.FromDegrees(46));
                     visuals.FrameUpdate(1f / 60f);
                     Assert.That(visuals.TryGetVisualMuzzle(vehicle, gun!.Value, out var rotated));
-                    if (prototype == "LuaMVehicleTankYutaniOneMan")
+                    if (hoverTank)
                     {
                         var hull = ce.GetComponent<SpriteComponent>(vehicle);
                         Assert.That(hull.Offset.Length(), Is.InRange(0.001f, 0.249f));
-                        var pivot = VehicleTurretSystem.GetTurretPivot(turret, Direction.East);
+                        var pivot = (Vector2.UnitY * ringOffset + Angle.FromDegrees(-46).RotateVec(Vector2.UnitY * 10f)) /
+                                    VehicleTurretSystem.PixelsPerMeter;
                         var visual = ce.GetComponent<TransformComponent>(rotated.EntityId);
                         Assert.That(Vector2.Distance(visual.LocalPosition, pivot + hull.Offset), Is.LessThan(0.001f));
                     }
@@ -1507,24 +1540,32 @@ public sealed class VehicleClientTests
                 }
             });
         }
-        Assert.That(flashed && traced);
-        if (prototype == "LuaMVehicleTankYutaniOneMan")
+        Assert.That(flashed, Is.True, "Muzzle flash");
+        Assert.That(traced, Is.True, "Projectile tracer");
+        if (hoverTank)
         {
             await client.WaitAssertion(() =>
             {
                 var vehicle = ce.GetEntity(netCar);
                 var hull = ce.GetComponent<SpriteComponent>(vehicle);
+                var turret = ce.GetComponent<VehicleTurretComponent>(vehicle);
+                Assert.That(client.System<VehicleTurretSystem>().TryGetSelectedWeapon(vehicle, turret, out var gun, out _));
                 visuals.FrameUpdate(1.5f);
-                foreach (var angle in new[] { 44, 46, 90, 136, 270 })
+                foreach (var angle in new[] { 0, 44, 46, 90, 136, 180, 270 })
                 {
-                    cx.SetLocalRotationNoLerp(vehicle, Angle.FromDegrees(angle));
+                    var rotation = Angle.FromDegrees(angle);
+                    cx.SetLocalRotationNoLerp(vehicle, rotation);
+                    turret.Rotation = rotation;
                     visuals.FrameUpdate(1f / 60f);
                     Assert.That(hull.Offset.Length(), Is.LessThan(0.001f));
+                    Assert.That(visuals.TryGetVisualMuzzle(vehicle, gun!.Value, out var muzzle));
+                    var pivot = ce.GetComponent<TransformComponent>(muzzle.EntityId).LocalPosition;
+                    var expected = rotation.RotateVec(Vector2.UnitY * ringOffset) + Vector2.UnitY * 10f;
+                    Assert.That(Vector2.Distance(rotation.RotateVec(pivot) * 32f, expected), Is.LessThan(0.001f));
+                    Assert.That(Vector2.Distance(muzzle.Position, -Vector2.UnitY * 2.75f), Is.LessThan(0.001f));
                 }
 
                 // При опережении на семь тайлов в космосе ствол догоняет только основной снаряд.
-                var turret = ce.GetComponent<VehicleTurretComponent>(vehicle);
-                Assert.That(client.System<VehicleTurretSystem>().TryGetSelectedWeapon(vehicle, turret, out var gun, out _));
                 var origin = new Content.Shared._LuaM.Weapons.LuaMGetMuzzleFlashOriginEvent();
                 ce.EventBus.RaiseLocalEvent(gun!.Value, ref origin);
                 var pos = cx.ToMapCoordinates(origin.Origin!.Value).Offset(-Vector2.UnitY);
@@ -1559,6 +1600,201 @@ public sealed class VehicleClientTests
     // LuaM-end
 
     // LuaM-start
+    [Test]
+    public async Task HoverTankLoadoutsMatchTheirSeatsAndHardpoints()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var mounts = server.System<HardpointSystem>();
+        var map = await pair.CreateTestMap();
+        await server.WaitAssertion(() =>
+        {
+            var platform = em.SpawnEntity("LuaMVehicleTankPlatformOneMan", map.GridCoords);
+            Assert.That(em.GetComponent<StrapSlotsComponent>(platform).Offsets, Has.Count.EqualTo(8));
+            Assert.That(em.GetComponent<VehicleSeatsComponent>(platform).GunnerSeat, Is.EqualTo(-1));
+            Assert.That(em.GetComponent<VehicleSeatsComponent>(platform).DriverIsGunner, Is.True);
+            Assert.That(em.GetComponent<VehicleTurretComponent>(platform).FixedState, Is.EqualTo("repair_turret"));
+            Assert.That(em.HasComponent<PersonalShieldComponent>(platform), Is.False);
+            Assert.That(State(platform, "armor"), Is.EqualTo("plow"));
+            Assert.That(mounts.GetSlotItem(platform, "support"), Is.Null);
+            em.DeleteEntity(platform);
+
+            var light = em.SpawnEntity("LuaMVehicleTankFV150H", map.GridCoords);
+            var containers = server.System<Robust.Shared.Containers.SharedContainerSystem>();
+            Assert.That(containers.HasContainer(light, "wheel", null), Is.False);
+            Assert.That(mounts.EnumerateSlots(light).Any(m => m.Slot.Type == HardpointType.Wheel), Is.False);
+            Assert.That(mounts.HasRequiredWheels(light));
+            var lightTurret = mounts.GetSlotItem(light, "turret")!.Value;
+            Assert.That(State(lightTurret, "turret-cannon"), Is.EqualTo("heavy_autocannon_0"));
+            Assert.That(containers.Insert(em.SpawnEntity("LuaMTankTWEPlow", map.GridCoords), containers.GetContainer(light, "support")));
+            var mover = em.GetComponent<GridVehicleMoverComponent>(light);
+            Assert.That(mover.ModuleSpeedMultiplier, Is.EqualTo(0.7f));
+            var hover = em.GetComponent<HoverVehicleComponent>(light);
+            Assert.That(mover.MaxSpeed * 3.6f, Is.EqualTo(25f).Within(0.001f));
+            Assert.That(hover.MaxSpeed * 3.6f, Is.EqualTo(70f).Within(0.001f));
+            em.DeleteEntity(light);
+
+            string? State(EntityUid hull, string id)
+            {
+                var item = mounts.GetSlotItem(hull, id);
+                return em.GetComponent<HardpointItemComponent>(item!.Value).VisualState;
+            }
+
+            foreach (var (suffix, state) in new[]
+                     {
+                         ("Longstreet", "cannon"), ("LongstreetMinigun", "minigun"), ("LongstreetAce", "ace"),
+                         ("LongstreetDrgn", "drgn"), ("Typhoon", "cannon"), ("TyphoonMinigun", "minigun"),
+                         ("TyphoonAce", "ace"), ("TyphoonDrgn", "drgn"), ("SSP2Bastion", "p17702"), ("SSP2BastionRailgun", "railgun"),
+                     })
+            foreach (var oneMan in new[] { false, true })
+            {
+                var id = "LuaMVehicleTank" + suffix + (oneMan ? "OneMan" : "");
+                var hull = em.SpawnEntity(id, map.GridCoords);
+                var bastion = suffix.StartsWith("SSP2Bastion");
+                Assert.That(em.GetComponent<VehicleSeatsComponent>(hull).DriverIsGunner, Is.EqualTo(oneMan), id);
+                Assert.That(em.HasComponent<PersonalShieldComponent>(hull), id);
+                Assert.That(em.GetComponent<StrapSlotsComponent>(hull).Offsets, Has.Count.EqualTo(bastion ? 4 : 5), id);
+                var turret = mounts.GetSlotItem(hull, "turret")!.Value;
+                Assert.That(State(turret, "turret-cannon"), Is.EqualTo(state), id);
+                if (bastion)
+                    Assert.That(State(turret, "turret-launcher"), Is.EqualTo("t60p3m"), id);
+                em.DeleteEntity(hull);
+            }
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task BastionCyclesGunsWithoutHidingOtherMounts()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, DummyTicker = false });
+        var (server, client) = pair;
+        var driver = await PlaceRiderOnTestGrid(pair);
+        var em = server.EntMan;
+        var ce = client.EntMan;
+        var containers = server.System<Robust.Shared.Containers.SharedContainerSystem>();
+        var mounts = server.System<HardpointSystem>();
+        EntityUid tank = default;
+        await server.WaitAssertion(() =>
+        {
+            var coords = em.GetComponent<TransformComponent>(driver).Coordinates;
+            tank = em.SpawnEntity("LuaMVehicleTankSSP2BastionOneMan", coords);
+            Assert.That(containers.Insert(em.SpawnEntity("LuaMTankArmorReactive", coords), containers.GetContainer(tank, "armor")));
+            Assert.That(containers.Insert(em.SpawnEntity("LuaMSSP2Smoke", coords), containers.GetContainer(tank, "support")));
+            var paint = em.GetComponent<VehiclePaintComponent>(tank);
+            paint.Tint = Color.Red;
+            em.Dirty(tank, paint);
+            Assert.That(server.System<SharedBuckleSystem>().TryBuckle(driver, driver, tank));
+            em.EventBus.RaiseLocalEvent(tank, new VehicleTurretControlActionEvent { Performer = driver });
+            var turret = em.GetComponent<VehicleTurretComponent>(tank);
+            Assert.That(turret.Manned);
+            foreach (var kind in new[] { HardpointType.Launcher, HardpointType.Support })
+            {
+                em.EventBus.RaiseLocalEvent(tank, new VehicleSwitchWeaponActionEvent { Performer = driver });
+                Assert.That(turret.SelectedWeapon, Is.EqualTo(kind));
+            }
+        });
+        var net = em.GetNetEntity(tank);
+        await pair.RunTicksSync(16);
+        await client.WaitAssertion(() =>
+        {
+            var uid = ce.GetEntity(net);
+            var hull = ce.GetComponent<SpriteComponent>(uid);
+            Assert.That(hull["extraArmor"].Visible && hull["extraArmorTrim"].Visible);
+            Assert.That(hull["extraArmor"].Color.WithAlpha(1f), Is.EqualTo(Color.Red));
+            Assert.That(hull["extraSupport"].Visible, Is.False);
+            var turret = ce.GetComponent<VehicleTurretComponent>(uid);
+            Assert.That(client.System<VehicleTurretSystem>().TryGetSelectedWeapon(uid, turret, out var gun, out _));
+            var visuals = client.System<VehicleVisualsSystem>();
+            visuals.FrameUpdate(1f);
+            Assert.That(visuals.TryGetVisualMuzzle(uid, gun!.Value, out var muzzle));
+            var top = ce.GetComponent<SpriteComponent>(muzzle.EntityId);
+            Assert.That(top[2].RsiState.Name, Is.EqualTo("p17702"));
+            Assert.That(top[3].RsiState.Name, Is.EqualTo("t60p3m"));
+            Assert.That(top[4].RsiState.Name, Is.EqualTo("smoke"));
+        });
+        await server.WaitAssertion(() =>
+        {
+            var mount = mounts.GetSlotItem(tank, "turret")!.Value;
+            Assert.That(containers.Remove(mount, containers.GetContainer(tank, "turret")));
+            Assert.That(em.GetComponent<VehicleTurretComponent>(tank).Manned, Is.False);
+        });
+        await pair.CleanReturnAsync();
+    }
+    // LuaM-end
+
+    // LuaM-start
+    [Test]
+    public async Task LongstreetKeepsVisibleAimAcrossRotatedGrid()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, DummyTicker = false });
+        var (server, client) = pair;
+        var driver = await PlaceRiderOnTestGrid(pair);
+        var map = pair.TestMap!;
+        var em = server.EntMan;
+        var ce = client.EntMan;
+        var turn = Angle.FromDegrees(165);
+        EntityUid tank = default;
+        await server.WaitAssertion(() =>
+        {
+            server.System<SharedTransformSystem>().SetLocalRotation(map.Grid, turn);
+            tank = em.SpawnEntity("LuaMVehicleTankLongstreetOneMan", em.GetComponent<TransformComponent>(driver).Coordinates);
+            var paint = em.GetComponent<VehiclePaintComponent>(tank);
+            paint.Tint = Color.Red;
+            em.Dirty(tank, paint);
+            Assert.That(server.System<SharedBuckleSystem>().TryBuckle(driver, driver, tank));
+            em.EventBus.RaiseLocalEvent(tank, new VehicleTurretControlActionEvent { Performer = driver });
+        });
+        var net = em.GetNetEntity(tank);
+        await pair.RunTicksSync(16);
+        await client.WaitAssertion(() =>
+        {
+            var uid = ce.GetEntity(net);
+            var tr = ce.GetComponent<TransformComponent>(uid);
+            var grid = tr.ParentUid;
+            var space = tr.MapUid!.Value;
+            var transforms = client.System<SharedTransformSystem>();
+            var visuals = client.System<VehicleVisualsSystem>();
+            var turrets = client.System<VehicleTurretSystem>();
+            var turret = ce.GetComponent<VehicleTurretComponent>(uid);
+            Assert.That(turret.Manned);
+            Assert.That(turrets.TryGetSelectedWeapon(uid, turret, out var gun, out _));
+            Assert.That(visuals.TryGetVisualMuzzle(uid, gun!.Value, out var muzzle));
+            visuals.FrameUpdate(1f);
+            var hull = ce.GetComponent<SpriteComponent>(uid);
+            var top = ce.GetComponent<SpriteComponent>(muzzle.EntityId);
+            foreach (var key in new[] { "base", "armor", "drives", "farDrives" })
+                Assert.That(hull[key].Color.WithAlpha(1f), Is.EqualTo(Color.Red), key);
+            Assert.That(top[0].Color, Is.EqualTo(Color.Red));
+            Assert.That(top[1].Visible && top[1].Color == Color.White);
+            Assert.That(top[2].Color, Is.EqualTo(Color.White));
+            Assert.That(top[2].RsiState.Name, Is.EqualTo("cannon"));
+
+            var bearing = transforms.GetWorldRotation(muzzle.EntityId);
+            Assert.That(Math.Abs(Angle.ShortestDistance(turn, transforms.GetWorldRotation(grid)).Degrees), Is.LessThan(0.01));
+            // Первый кадр до прихода серверной поправки, в обоих направлениях.
+            foreach (var parent in new[] { space, grid })
+            {
+                transforms.SetParent(uid, parent);
+                visuals.FrameUpdate(1f / 60f);
+                var actual = transforms.GetWorldRotation(muzzle.EntityId);
+                Assert.That(Math.Abs(Angle.ShortestDistance(bearing, actual).Degrees), Is.LessThan(0.01));
+            }
+
+            // Пакет из космоса приходит, когда сервер уже видит танк на палубе.
+            ce.EntityNetManager.SendSystemNetworkMessage(new VehicleTurretAimEvent(net, ce.GetNetEntity(space), Vector2.UnitX * 5));
+        });
+        await pair.RunTicksSync(5);
+        await server.WaitAssertion(() =>
+        {
+            var offset = em.GetComponent<VehicleTurretComponent>(tank).AimOffset;
+            Assert.That(offset, Is.Not.Null);
+            Assert.That(Vector2.Distance(turn.RotateVec(offset!.Value), Vector2.UnitX * 5), Is.LessThan(0.001f));
+        });
+        await pair.CleanReturnAsync();
+    }
+
     [TestCase("LuaMVehicleSport")]
     [TestCase("VehicleLuaMATV")]
     [TestCase("VehicleLuaMMotorcycle")]

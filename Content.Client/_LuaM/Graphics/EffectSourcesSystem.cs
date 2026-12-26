@@ -19,8 +19,9 @@ public sealed partial class EffectSourcesSystem : EntitySystem
     [Dependency] private LuaMGyroscopeSystem _gyroscopes = default!;
 
     private static readonly Enum ReflectivityKey = PuddleVisuals.Reflectivity;
+    internal static readonly Enum ThrusterPlumeKey = ThrusterVisualLayers.ThrustingUnshaded; // LuaM
     private readonly HashSet<Entity<PuddleComponent>> _puddles = new();
-    private readonly List<(Texture Mask, Matrix3x2 Matrix, Color Tint)> _visible = new();
+    private readonly List<(Texture Mask, Matrix3x2 Matrix, Color Tint, Matrix3x2 GridMatrix)> _visible = new(); // LuaM
     private readonly List<(EntityUid Uid, TransformComponent Transform)> _thrusters = new();
     private MapId? _thrusterMap;
     private MapId? _puddleMap;
@@ -52,7 +53,7 @@ public sealed partial class EffectSourcesSystem : EntitySystem
         return _thrusters;
     }
 
-    internal List<(Texture Mask, Matrix3x2 Matrix, Color Tint)> Puddles(in OverlayDrawArgs args)
+    internal List<(Texture Mask, Matrix3x2 Matrix, Color Tint, Matrix3x2 GridMatrix)> Puddles(in OverlayDrawArgs args) // LuaM
     {
         if (_puddleMap == args.MapId && _bounds == args.WorldAABB)
             return _visible;
@@ -76,7 +77,8 @@ public sealed partial class EffectSourcesSystem : EntitySystem
                 continue;
 
             var mask = state.GetFrame(RsiDirection.South, layer.AnimationFrame);
-            _visible.Add((mask, _transforms.GetWorldMatrix(uid), Color.White.WithAlpha(strength / 255f)));
+            var xform = Transform(uid);
+            _visible.Add((mask, _transforms.GetWorldMatrix(xform), Color.White.WithAlpha(strength / 255f), xform.LocalMatrix));
             // LuaM-end
         }
 

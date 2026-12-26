@@ -5,6 +5,7 @@
  */
 
 using System.Numerics;
+using Content.Shared.Damage; // LuaM
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
@@ -20,6 +21,17 @@ public sealed partial class HardpointSlotsComponent : Component
 
     [DataField(required: true)]
     public List<HardpointSlot> Slots = new();
+
+    // LuaM-start
+    [DataField] public Dictionary<string, EntProtoId>? Loadout;
+    [DataField] public float PlowMultiplier = 1f;
+    [DataField] public float DemolitionDps;
+
+    public float ActivePlowMultiplier = 1f;
+    public EntityUid? PlowTarget;
+    public TimeSpan LastPlowContact;
+    public TimeSpan NextDemolition;
+    // LuaM-end
 
     [ViewVariables]
     public List<(EntityUid Holder, HardpointSlot Slot, EntityUid? Item)>? SlotCache;
@@ -53,6 +65,10 @@ public enum HardpointType : byte
     RoofAttachment,
     FrontAttachment,
     Wheel,
+    // LuaM-start
+    Armor,
+    Support,
+    // LuaM-end
 }
 
 [RegisterComponent, NetworkedComponent]
@@ -64,8 +80,24 @@ public sealed partial class HardpointItemComponent : Component
     [DataField(required: true)]
     public string Family = string.Empty;
 
+    // LuaM-start
+    [DataField] public string[] AdditionalFamilies = [];
+    [DataField] public DamageModifierSet? ArmorModifiers;
+    [DataField] public float ExplosionCoefficient = 1f;
+    [DataField] public float WearFraction;
+    [DataField] public float SpeedMultiplier = 1f;
+    [DataField] public float AccelerationMultiplier = 1f;
+    [DataField] public float FireRateMultiplier = 1f;
+    [DataField] public float GunnerPvsBonus;
+    // LuaM-end
+
     [DataField]
     public string? VisualState;
+
+    // LuaM-start
+    // Отдельный спрайт модуля. При его отсутствии используется штатная раскраска башни.
+    [DataField] public string? VisualSprite;
+    // LuaM-end
 
     public EntityUid? BurstShooter; // LuaM
 
@@ -132,7 +164,14 @@ public sealed partial class VehicleTurretComponent : Component
     [DataField]
     public Dictionary<Direction, Vector2> PixelOffsets = new();
 
-    // LuaM-start — отдельная точка крепления слоя ствола относительно башни.
+    // LuaM-start
+    // A built-in mount has a sprite but no removable item or weapon slot.
+    [DataField]
+    public string? FixedState;
+
+    [DataField]
+    public float PivotHeightPixels;
+
     [DataField]
     public Dictionary<Direction, Vector2>? WeaponPixelOffsets;
     // LuaM-end
@@ -158,7 +197,7 @@ public sealed partial class VehicleTurretComponent : Component
     public bool Tracking => Mode != VehicleTurretMode.Locked;
 
     // Сервер хранит исходные модули для освобождения рук и остановки очереди при демонтаже.
-    public EntityUid? MannedTurret;
+    public EntityUid? MannedTurret; // Для встроенной установки хранится сама рукоятка.
     public EntityUid? ActiveGun;
     // LuaM-end
 

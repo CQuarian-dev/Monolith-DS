@@ -16,6 +16,7 @@
   - StarPulsar # LuaM
   - StarPulsarRentgen # LuaM
   - StarSupernova # LuaM
+  - StarGalaxy # LuaM
   planets:
     - planet: PlanetFervidus
       distance: 6200

@@ -12,6 +12,12 @@
   - type: Machine
     board: OmnidirectionalThrusterMachineCircuitboard
     sealed: true # LuaM
+  # LuaM-start
+  - type: ContainerContainer
+    containers:
+      machine_board: !type:Container
+      machine_parts: !type:Container
+  # LuaM-end
   - type: ApcPowerReceiver
     powerLoad: 10000
   - type: Thruster

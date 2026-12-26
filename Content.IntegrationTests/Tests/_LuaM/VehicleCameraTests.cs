@@ -39,7 +39,7 @@ public sealed class VehicleCameraTests
         await server.WaitAssertion(() =>
         {
             start = entities.GetComponent<TransformComponent>(rider).Coordinates;
-            tank = entities.SpawnEntity("LuaMVehicleTankYutani", start);
+            tank = entities.SpawnEntity("LuaMVehicleTankLongstreet", start);
             Board(0);
         });
 

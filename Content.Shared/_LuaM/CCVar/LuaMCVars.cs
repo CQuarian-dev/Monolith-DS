@@ -96,6 +96,26 @@ public sealed class LuaMCVars
     public static readonly CVarDef<bool> GlowStreaks =
         CVarDef.Create("luam.glow_streaks", true, CVar.ARCHIVE | CVar.CLIENTONLY);
 
+    // LuaM-start
+    public static readonly CVarDef<bool> ColorBleed =
+        CVarDef.Create("luam.color_bleed", false, CVar.ARCHIVE | CVar.CLIENTONLY);
+
+    public static readonly CVarDef<bool> SoftHighlights =
+        CVarDef.Create("luam.soft_highlights", false, CVar.ARCHIVE | CVar.CLIENTONLY);
+
+    public static readonly CVarDef<bool> FilmTone =
+        CVarDef.Create("luam.film_tone", false, CVar.ARCHIVE | CVar.CLIENTONLY);
+
+    public static readonly CVarDef<bool> LightScattering =
+        CVarDef.Create("luam.light_scattering", false, CVar.ARCHIVE | CVar.CLIENTONLY);
+
+    public static readonly CVarDef<bool> MetalFloorSheen =
+        CVarDef.Create("luam.metal_floor_sheen", false, CVar.ARCHIVE | CVar.CLIENTONLY);
+
+    public static readonly CVarDef<bool> PuddleRipples =
+        CVarDef.Create("luam.puddle_ripples", false, CVar.ARCHIVE | CVar.CLIENTONLY);
+    // LuaM-end
+
     public static readonly CVarDef<bool> Shockwaves =
         CVarDef.Create("luam.shockwaves", true, CVar.ARCHIVE | CVar.CLIENTONLY);
 

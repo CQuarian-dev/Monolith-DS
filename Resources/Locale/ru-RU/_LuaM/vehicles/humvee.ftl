@@ -27,7 +27,7 @@ luam-hardpoint-examine-empty = { $slot }: [color=gray]пусто[/color]
 luam-hardpoint-examine-installed = { $slot }: [color=lightblue]{ $item }[/color]{ $ammo }
 luam-hardpoint-examine-ammo = , боезапас { $count }/{ $capacity }
 luam-vehicle-engine-stopping = Двигатель заглох.
-luam-vehicle-cannot-pull-out = Персонаж пристёгнут. Выберите «Отстегнуть» в меню транспорта.
+luam-vehicle-cannot-pull-out = Персонаж пристёгнут. Выберите "Отстегнуть" в меню транспорта.
 luam-vehicle-shell-he = фугасный
 luam-vehicle-shell-flechette = флешетта
 luam-vehicle-shell-heat = кумулятивный
@@ -37,7 +37,7 @@ luam-vehicle-shell-no-choice = В пушке нечего переключать
 luam-vehicle-shell-examine = { $shell } { $count }/{ $capacity }
 luam-hardpoint-examine-shells = , снаряды: { $shells }
 luam-vehicle-ammo-box-examine = В ящике осталось: [color=yellow]{ $amount }[/color].
-luam-vehicle-fuel-examine = Топливо — { $reagent }, [color={ $color }]{ $amount }/{ $max }[/color] ед.
+luam-vehicle-fuel-examine = Топливо - { $reagent }, [color={ $color }]{ $amount }/{ $max }[/color] ед.
 luam-vehicle-fuel-empty = Бак пуст, двигатель не заводится.
 luam-vehicle-fuel-ran-out = Топливо кончилось, двигатель заглох!
 luam-vehicle-fuel-wrong-reagent = Для заправки требуется { $reagent }.

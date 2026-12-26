@@ -113,9 +113,10 @@ public sealed partial class VehicleAmmoLoadDoAfterEvent : DoAfterEvent
 }
 
 [Serializable, NetSerializable]
-public sealed class VehicleTurretAimEvent(NetEntity vehicle, Vector2 offset) : EntityEventArgs
+public sealed class VehicleTurretAimEvent(NetEntity vehicle, NetEntity parent, Vector2 offset) : EntityEventArgs // LuaM
 {
     public readonly NetEntity Vehicle = vehicle;
+    public readonly NetEntity Parent = parent; // LuaM
     public readonly Vector2 Offset = offset;
 }
 
@@ -137,6 +138,11 @@ public record struct VehicleEngineStartAttemptEvent(EntityUid Driver, bool Cance
 
 [ByRefEvent]
 public record struct VehicleSeatsChangedEvent(EntityUid Occupant, VehicleSeatRole Role, bool Seated);
+
+// LuaM-start
+[ByRefEvent]
+public readonly record struct VehicleTurretControlChangedEvent(EntityUid User, bool Manned);
+// LuaM-end
 
 [ByRefEvent]
 public readonly record struct HardpointsChangedEvent;

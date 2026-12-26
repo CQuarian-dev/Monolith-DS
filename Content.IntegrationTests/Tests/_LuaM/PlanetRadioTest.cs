@@ -3,6 +3,12 @@ using System.Collections.Generic;
 using System.Numerics;
 using Content.IntegrationTests.Tests._WG.Planets;
 using Content.Server.Radio;
+// LuaM-start
+using Content.Server.Radio.Components;
+using Content.Shared._LuaM.Radio;
+using Content.Shared.Chat;
+using Content.Shared.Radio.Components;
+// LuaM-end
 using Content.Server.Radio.EntitySystems;
 using Content.Shared._WG.Planets;
 using Robust.Shared.GameObjects;
@@ -34,6 +40,34 @@ public sealed class PlanetRadioTest
   components:
   - type: TelecomExempt
 ";
+
+    // LuaM-start
+    [Test]
+    public async Task IpcCanToggleBuiltInRadioWithoutAHeadset()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var entities = pair.Server.EntMan;
+        await pair.Server.WaitAssertion(() =>
+        {
+            var ipc = entities.SpawnEntity("MobIPC", map.GridCoords);
+            Assert.That(entities.HasComponent<HeadsetComponent>(ipc), Is.False);
+            entities.GetComponent<EncryptionKeyHolderComponent>(ipc).Channels.Add("Common");
+            var transmitter = entities.GetComponent<IntrinsicRadioTransmitterComponent>(ipc);
+            var receiver = entities.GetComponent<ActiveRadioComponent>(ipc);
+
+            foreach (var enabled in new[] { false, true })
+            {
+                var message = new HeadsetChannelToggleMessage("Common", enabled)
+                    { Actor = ipc, UiKey = HeadsetChannelsUiKey.Key };
+                entities.EventBus.RaiseLocalEvent(ipc, (object) message);
+                Assert.That(transmitter.Channels.Contains(SharedChatSystem.CommonChannel), Is.EqualTo(enabled));
+                Assert.That(receiver.Channels.Contains(SharedChatSystem.CommonChannel), Is.EqualTo(enabled));
+            }
+        });
+        await pair.CleanReturnAsync();
+    }
+    // LuaM-end
 
     [Test]
     public async Task ShortBandOnlyUnderThePlanetSky()

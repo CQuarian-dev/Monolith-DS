@@ -32,7 +32,7 @@
     - map: [ windows ]
       sprite: _LuaM/Structures/Vehicles/Humvee/humvee.rsi
       state: window_0
-    - map: [ base ]
+    - map: [ base, baked-shadow ]
       state: humvee_chassis
     - map: [ cabin-cover ]
       state: humvee_cover
@@ -116,6 +116,8 @@
       front: !type:ContainerSlot
       wheel: !type:ContainerSlot
   # LuaM-start
+      storagebase: !type:Container
+      music_chip: !type:ContainerSlot
   - type: VehicleInterior
     sprite: _LuaM/Structures/Vehicles/Humvee/interior.rsi
     state: humvee

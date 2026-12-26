@@ -7,6 +7,12 @@
   parent: [ LuaMVehicleBase, LuaMVehicleRadio ] # LuaM
   id: LuaMVehicleSportsCarBase
   components:
+  # LuaM-start
+  - type: ContainerContainer
+    containers:
+      storagebase: !type:Container
+      music_chip: !type:ContainerSlot
+  # LuaM-end
   - type: LuaMWaterVehicle
   - type: VehicleCrewProtection
     explosionDamageCoefficient: 0.75

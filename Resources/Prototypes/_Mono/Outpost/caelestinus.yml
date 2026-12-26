@@ -4,6 +4,7 @@
   mapPath: /Maps/_LuaM/Outpost/colossus_central.yml # LuaM /Maps/_Mono/Outpost/caelestinus_central.yml > /Maps/_LuaM/Outpost/colossus_central.yml
   minPlayers: 0
   maxPlayers: 100
+  fallback: true # LuaM
   randomRotation: false # LuaM: true > false, the station always faces the same way
   maxRandomOffset: 0
   stations:

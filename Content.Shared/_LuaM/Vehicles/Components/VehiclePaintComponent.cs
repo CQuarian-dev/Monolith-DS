@@ -21,6 +21,8 @@ public sealed partial class VehiclePaintComponent : Component
 
     [DataField]
     public string[] AccentLayers = [];
+
+    [DataField] public string? TurretTrim; // LuaM
 }
 
 [Serializable, NetSerializable]

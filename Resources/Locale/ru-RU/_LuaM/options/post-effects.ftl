@@ -4,6 +4,12 @@ ui-options-luam-glow-tooltip = Мягкий ореол вокруг ламп, э
 ui-options-luam-glow-intensity = Сила свечения
 ui-options-luam-glow-streaks = Анаморфные блики
 ui-options-luam-glow-streaks-tooltip = Горизонтальные полосы от самых ярких источников света, как в кино.
+# LuaM-start
+ui-options-luam-color-bleed = Цветные рефлексы
+ui-options-luam-color-bleed-tooltip = Яркие экраны и лампы слегка окрашивают соседние поверхности.
+ui-options-luam-soft-highlights = Мягкие засветки
+ui-options-luam-soft-highlights-tooltip = Сохраняет детали на ярких лампах и экранах при сильном свечении.
+# LuaM-end
 ui-options-luam-heat-haze = Горячий воздух
 ui-options-luam-heat-haze-tooltip = Марево над огнём, раскалённым газом, работающими двигателями и взрывами. Отключается вместе со «Снижением интенсивности визуальных эффектов».
 ui-options-luam-shockwaves = Ударные волны
@@ -14,8 +20,20 @@ ui-options-luam-speed-blur = Полосы скорости в космосе
 ui-options-luam-speed-blur-tooltip = На большой скорости мимо корабля проносятся полосы космической пыли. Отключается вместе со «Снижением интенсивности визуальных эффектов».
 ui-options-luam-damage-aberration = Аберрация при уроне
 ui-options-luam-damage-aberration-tooltip = Короткое расслоение цветов по краям экрана, когда вас ранят или рядом срабатывает ЭМИ. Отключается вместе со «Снижением интенсивности визуальных эффектов».
+ui-options-scp-vignette = Затенение экрана
+ui-options-scp-vignette-tooltip = Постоянно затемняет изображение от центра к краям. Работает независимо от эффекта "Виньетка и зерно". 
 ui-options-luam-film-grain = Виньетка и зерно
 ui-options-luam-film-grain-tooltip = Лёгкое затемнение углов экрана и едва заметное зерно плёнки.
+# LuaM-start
+ui-options-luam-film-tone = Контраст полутонов
+ui-options-luam-film-tone-tooltip = Подчёркивает разницу между светлыми и тёмными деталями. Работает и без виньетки и зерна.
+ui-options-luam-light-scattering = Рассеяние света
+ui-options-luam-light-scattering-tooltip = Вокруг ламп в воздухе появляется лёгкая световая дымка.
+ui-options-luam-metal-floor-sheen = Блики на металле
+ui-options-luam-metal-floor-sheen-tooltip = На металлической палубе видны цветные отблески ламп.
+ui-options-luam-puddle-ripples = Рябь в лужах
+ui-options-luam-puddle-ripples-tooltip = Лёгкая рябь меняет яркость жидкости и слегка искажает отражения, если они включены. При включённой настройке "Снижение интенсивности визуальных эффектов" рябь замирает.
+# LuaM-end
 ui-options-luam-puddle-reflections = Отражения в лужах
 ui-options-luam-puddle-reflections-tooltip = В лужах видны отражения стоящих рядом существ.
 ui-options-luam-dust-motes = Пылинки в свете
@@ -38,3 +56,40 @@ ui-options-luam-contact-shadows = Контактные тени окружени
 ui-options-luam-contact-shadows-tooltip = Мягкие тени под мебелью, оборудованием и предметами на полу.
 ui-options-luam-item-glow = Свечение предметов
 ui-options-luam-item-glow-tooltip = Цветные ореолы у светящихся деталей предметов и техники. Работает и при выключенном общем свечении.
+
+# LuaM-start
+ui-options-luam-ambient-occlusion = Окклюзия окружения
+ui-options-luam-glow-summary = добавляет ореол вокруг ярких источников света
+ui-options-luam-glow-intensity-summary = регулирует яркость ореола
+ui-options-luam-glow-streaks-summary = вытягивают яркие блики по горизонтали
+ui-options-luam-color-bleed-summary = окрашивают поверхности рядом с лампами и экранами
+ui-options-luam-soft-highlights-summary = сохраняют детали в ярком свете
+ui-options-luam-item-glow-summary = подсвечивает контуры индикаторов и светящихся деталей
+ui-options-luam-heat-haze-summary = искажает изображение над огнём и двигателями
+ui-options-luam-shockwaves-summary = от взрыва расходится кольцо искажения
+ui-options-luam-projectile-trails-summary = за пулями и брошенными предметами тянется короткий след
+ui-options-luam-speed-blur-summary = на скорости пыль проносится мимо корабля
+ui-options-luam-damage-aberration-summary = на миг разделяет цвета при ранении или ЭМИ
+ui-options-luam-vignette-summary = затеняет края экрана, сохраняя светлый центр
+ui-options-luam-film-grain-summary = слегка затемняют углы и добавляют плёночное зерно
+ui-options-luam-film-tone-summary = подчёркивает разницу между светлыми и тёмными деталями
+ui-options-luam-dust-motes-summary = в свете ламп медленно кружится пыль
+ui-options-luam-light-scattering-summary = создаёт лёгкую дымку вокруг ламп
+ui-options-luam-metal-floor-sheen-summary = металлическая палуба отражает цвет ламп
+ui-options-luam-puddle-reflections-summary = в жидкости видны отражения стоящих рядом существ
+ui-options-luam-puddle-ripples-summary = колышет поверхность жидкости и отражения
+ui-options-luam-entity-shadows-summary = меняют направление вслед за источником света
+ui-options-luam-ambient-occlusion-summary = мягко затемняет пол у стен и в углах
+ui-options-luam-contact-shadows-summary = затемняют пол под мебелью, техникой и предметами
+ui-options-luam-blood-effects-summary = при ранении капли разлетаются и остаются на стенах
+ui-options-luam-laser-effects-summary = добавляют свечение луча и искры при попадании
+ui-options-luam-thruster-effects-summary = из работающих сопел вырывается дрожащее пламя
+ui-options-luam-hit-flash-summary = раненое существо на миг подсвечивается красным
+ui-options-luam-shader-fire-summary = цвет пламени зависит от температуры газа
+ui-options-luam-puddle-flames-summary = над горящими лужами мерцает огонь разной высоты
+# LuaM-end
+
+ui-options-filter-label = Фильтр масштабирования
+ui-options-filter-tooltip = При растягивании окна с дробным масштабом Nearest сохраняет чёткие границы пикселей, а Bilinear сглаживает их. При целочисленном масштабе всегда используется Nearest.
+ui-options-filter-nearest = Nearest (без сглаживания)
+ui-options-filter-bilinear = Bilinear (со сглаживанием)

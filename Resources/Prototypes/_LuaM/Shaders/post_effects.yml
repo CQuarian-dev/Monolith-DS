@@ -65,6 +65,13 @@
   kind: source
   path: "/Textures/_LuaM/Shaders/contact_shadow.swsl"
 
+# LuaM-start
+- type: shader
+  id: LuaMVehicleInSpace
+  kind: source
+  path: "/Textures/_LuaM/Shaders/vehicle_in_space.swsl"
+# LuaM-end
+
 - type: shader
   id: LuaMItemGlowSource
   kind: source

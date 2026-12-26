@@ -17,6 +17,12 @@ public sealed partial class GridVehicleMoverComponent : Component
     [DataField]
     public float MaxSpeed = 6f;
 
+    // LuaM-start
+    public float ModuleSpeedMultiplier = 1f;
+    public float ModuleAccelerationMultiplier = 1f;
+    public float EffectiveMaxSpeed => MaxSpeed * ModuleSpeedMultiplier;
+    // LuaM-end
+
     [DataField]
     public float MaxReverseSpeed = 3f;
 
@@ -174,7 +180,7 @@ public sealed partial class GridVehicleMoverComponent : Component
 
     public float EngineLoad => Floating
         ? (HoverThrusting ? 1f : 0f)
-        : MaxSpeed > 0f ? Math.Clamp(MathF.Abs(CurrentSpeed) / MaxSpeed, 0f, 1f) : 0f;
+        : EffectiveMaxSpeed > 0f ? Math.Clamp(MathF.Abs(CurrentSpeed) / EffectiveMaxSpeed, 0f, 1f) : 0f;
     // LuaM-end
 
     [ViewVariables]

@@ -76,5 +76,6 @@
   - type: ContainerContainer
     containers:
       bag: !type:ContainerSlot
+      storagebase: !type:Container # LuaM
   - type: StaticPrice
     price: 750

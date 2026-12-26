@@ -53,6 +53,8 @@ public sealed partial class OptionsTabControlRow : Control
 
     private ValueList<BaseOption> _options;
 
+    internal event Action? StateUpdated; // LuaM
+
     public OptionsTabControlRow()
     {
         RobustXamlLoader.Load(this);
@@ -217,6 +219,7 @@ public sealed partial class OptionsTabControlRow : Control
         DefaultButton.Disabled = !anyModifiedFromDefault;
         ApplyButton.Disabled = !anyModified;
         ResetButton.Disabled = !anyModified;
+        StateUpdated?.Invoke(); // LuaM
     }
 
     private void ApplyButtonPressed(BaseButton.ButtonEventArgs obj)

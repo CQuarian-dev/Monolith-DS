@@ -17,6 +17,7 @@ namespace Content.Client.Viewport
         public void Initialize()
         {
             _cfg.OnValueChanged(CCVars.ViewportStretch, _ => UpdateCfg());
+            _cfg.OnValueChanged(CCVars.ViewportScalingFilterMode, _ => UpdateCfg()); // LuaM
             _cfg.OnValueChanged(CCVars.ViewportSnapToleranceClip, _ => UpdateCfg());
             _cfg.OnValueChanged(CCVars.ViewportSnapToleranceMargin, _ => UpdateCfg());
             _cfg.OnValueChanged(CCVars.ViewportScaleRender, _ => UpdateCfg());

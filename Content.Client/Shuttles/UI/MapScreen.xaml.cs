@@ -274,11 +274,13 @@ public sealed partial class MapScreen : BoxContainer
             return;
 
         // Centre map screen to the shuttle.
-        if (_shuttleEntity != null)
+        // LuaM-start
+        if (_entManager.TryGetComponent(_shuttleEntity, out TransformComponent? shuttle) && shuttle.MapID != MapId.Nullspace)
         {
-            var mapPos = _xformSystem.GetMapCoordinates(_shuttleEntity.Value);
+            var mapPos = _xformSystem.GetMapCoordinates(shuttle);
             MapRadar.SetMap(mapPos.MapId, mapPos.Position);
         }
+        // LuaM-end
 
         RequestMapRefresh(); // LuaM
     }
@@ -353,16 +355,13 @@ public sealed partial class MapScreen : BoxContainer
     {
         ClearMapObjects();
 
-        if (_shuttleEntity == null)
+        // LuaM-start
+        if (!_entManager.TryGetComponent(_shuttleEntity, out TransformComponent? shuttleXform))
             return;
 
         var mapComps = _entManager.AllEntityQueryEnumerator<MapComponent, TransformComponent, MetaDataComponent>();
-        MapId ourMap = MapId.Nullspace;
-
-        if (_entManager.TryGetComponent(_shuttleEntity, out TransformComponent? shuttleXform))
-        {
-            ourMap = shuttleXform.MapID;
-        }
+        var ourMap = shuttleXform.MapID;
+        // LuaM-end
 
         while (mapComps.MoveNext(out var mapUid, out var mapComp, out var mapXform, out var mapMetadata))
         {
@@ -496,7 +495,7 @@ public sealed partial class MapScreen : BoxContainer
 
         // Need to sort from furthest way to nearest (as we will pop from the end of the list first).
         // Also prioritise those on our map first.
-        var shuttlePos = _xformSystem.GetWorldPosition(_shuttleEntity.Value);
+        var shuttlePos = _xformSystem.GetWorldPosition(shuttleXform); // LuaM
 
         _pendingMapObjects.Sort((x, y) =>
         {
@@ -549,6 +548,10 @@ public sealed partial class MapScreen : BoxContainer
             return;
 
         var coordinates = _shuttles.GetMapCoordinates(mapObject);
+        // LuaM-start
+        if (coordinates.MapId == MapId.Nullspace)
+            return;
+        // LuaM-end
         MapRadar.SelectMapObject(mapObject); // LuaM: full size label for the picked object
 
         // LuaM-start: a grid row selects the object for the target block, the crosshair button centres the map
@@ -566,10 +569,16 @@ public sealed partial class MapScreen : BoxContainer
     // Frontier: entity tracking
     private void OnMapObjectTrackPress(IMapObject mapObject)
     {
-        if (mapObject is not GridMapObject gridObj)
+        // LuaM-start
+        if (mapObject is not GridMapObject gridObj || !_entManager.TryGetNetEntity(gridObj.Entity, out var target))
             return;
 
-        RequestTrackEntity?.Invoke(_shuttleEntity is null ? null : _entManager.GetNetEntity(_shuttleEntity.Value), _entManager.GetNetEntity(gridObj.Entity));
+        NetEntity? shuttle = null;
+        if (_shuttleEntity != null && !_entManager.TryGetNetEntity(_shuttleEntity, out shuttle))
+            return;
+
+        RequestTrackEntity?.Invoke(shuttle, target.Value);
+        // LuaM-end
     }
     // End Frontier: entity tracking
 

@@ -6,7 +6,7 @@
   name: NXL Dragooner
   description: A fast brawler with heavy armor and ballistic armaments.
   locDescription: vessel-Dragooner-desc # LuaM
-  price: 120000 # LuaM: 112753 > 88000, appraised at ~75713
+  price: 145000 # LuaM
   purchasable: false # voucher only
   category: Medium
   group: Ussp

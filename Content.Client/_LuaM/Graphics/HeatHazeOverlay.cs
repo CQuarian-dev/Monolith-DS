@@ -1,7 +1,6 @@
 using System.Numerics;
 // LuaM-start
 using Content.Client._LuaM.Vehicles;
-using Content.Client.Shuttles;
 using Content.Shared._LuaM.Vehicles.Components;
 using Robust.Client.GameObjects;
 // LuaM-end
@@ -30,6 +29,14 @@ public sealed partial class HeatHazeOverlay : Overlay
     private const float HotGasMax = 900f;
     private static readonly ProtoId<ShaderPrototype> SourceShader = "LuaMHeatHazeSource";
     private static readonly ProtoId<ShaderPrototype> HazeShader = "LuaMHeatHaze";
+    // LuaM-start
+    private static readonly Enum ThrusterStateKey = ThrusterVisualState.State;
+    private static readonly Enum ThrustingKey = ThrusterVisualState.Thrusting;
+    private static readonly Enum ReactorStatusKey = ReactorVisuals.Status;
+    private static readonly Enum OnFireKey = FireVisuals.OnFire;
+    private static readonly Enum FireStacksKey = FireVisuals.FireStacks;
+    private static readonly Enum ExplosionProgressKey = ExplosionAppearanceData.Progress;
+    // LuaM-end
 
     [Dependency] private IClyde _clyde = default!;
     [Dependency] private IEyeManager _eye = default!;
@@ -238,10 +245,12 @@ public sealed partial class HeatHazeOverlay : Overlay
             if (_sources.Count >= MaxSources)
                 break;
 
+            // LuaM-start
             if (!_entities.TryGetComponent(uid, out AppearanceComponent? appearance)
-                || !_appearance.TryGetData<bool>(uid, ThrusterVisualState.State, out var on, appearance) || !on
-                || !_appearance.TryGetData<bool>(uid, ThrusterVisualState.Thrusting, out var thrusting, appearance) || !thrusting)
+                || !_appearance.TryGetData<bool>(uid, ThrusterStateKey, out var on, appearance) || !on
+                || !_appearance.TryGetData<bool>(uid, ThrustingKey, out var thrusting, appearance) || !thrusting)
                 continue;
+            // LuaM-end
 
             var (position, rotation) = _transforms.GetWorldPositionRotation(xform);
             if (!bounds.Contains(position))
@@ -250,7 +259,7 @@ public sealed partial class HeatHazeOverlay : Overlay
             // -- Сопло дует в локальный +Y: там же зона ожога из ThrusterComponent.BurnPoly
             // LuaM-start
             if (!_entities.TryGetComponent(uid, out SpriteComponent? sprite) || !sprite.AddToTree || sprite.Color.A <= 0f ||
-                !_sprites.TryGetLayer((uid, sprite), ThrusterVisualLayers.ThrustingUnshaded, out var plume, false) ||
+                !_sprites.TryGetLayer((uid, sprite), EffectSourcesSystem.ThrusterPlumeKey, out var plume, false) ||
                 !plume.Visible || plume.Blank)
                 continue;
 
@@ -266,7 +275,7 @@ public sealed partial class HeatHazeOverlay : Overlay
         while (_sources.Count < MaxSources && query.MoveNext(out var uid, out _, out var appearance, out var xform))
         {
             if (xform.MapID != mapId
-                || !_appearance.TryGetData<ReactorStatusLights>(uid, ReactorVisuals.Status, out var status, appearance))
+                || !_appearance.TryGetData<ReactorStatusLights>(uid, ReactorStatusKey, out var status, appearance)) // LuaM
                 continue;
 
             var strength = status switch
@@ -291,14 +300,14 @@ public sealed partial class HeatHazeOverlay : Overlay
         while (_sources.Count < MaxSources && query.MoveNext(out var uid, out _, out var appearance, out var xform))
         {
             if (xform.MapID != mapId
-                || !_appearance.TryGetData<bool>(uid, FireVisuals.OnFire, out var onFire, appearance) || !onFire)
+                || !_appearance.TryGetData<bool>(uid, OnFireKey, out var onFire, appearance) || !onFire) // LuaM
                 continue;
 
             var position = _transforms.GetWorldPosition(xform);
             if (!bounds.Contains(position))
                 continue;
 
-            _appearance.TryGetData<float>(uid, FireVisuals.FireStacks, out var stacks, appearance);
+            _appearance.TryGetData<float>(uid, FireStacksKey, out var stacks, appearance); // LuaM
             Add(position, 1f, 0.5f + 0.5f * Math.Clamp(stacks / 5f, 0f, 1f));
         }
     }
@@ -309,7 +318,7 @@ public sealed partial class HeatHazeOverlay : Overlay
         while (_sources.Count < MaxSources && query.MoveNext(out var uid, out var visuals, out var appearance))
         {
             if (visuals.Epicenter.MapId != mapId
-                || !_appearance.TryGetData<int>(uid, ExplosionAppearanceData.Progress, out var progress, appearance))
+                || !_appearance.TryGetData<int>(uid, ExplosionProgressKey, out var progress, appearance)) // LuaM
                 continue;
 
             // -- По окончании взрыва сервер ставит прогресс в int.MaxValue: без ограничения пятно накрывало всю карту.

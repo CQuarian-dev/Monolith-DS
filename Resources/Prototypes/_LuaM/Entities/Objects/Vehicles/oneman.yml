@@ -14,6 +14,16 @@
   - type: VehicleSeats
     driverIsGunner: true
 
+# LuaM-start
+- type: entity
+  parent: LuaMVehicleTankFV150H
+  id: LuaMVehicleTankFV150HOneMan
+  suffix: One-man
+  components:
+  - type: VehicleSeats
+    driverIsGunner: true
+# LuaM-end
+
 - type: entity
   parent: LuaMVehicleTankSyndicate
   id: LuaMVehicleTankSyndicateOneMan

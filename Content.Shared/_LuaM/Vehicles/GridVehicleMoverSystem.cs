@@ -502,8 +502,10 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
 
         UpdateDrift(mover, handbrake, turned, dt); // LuaM
 
-        var maxSpeed = mover.MaxSpeed * speedMultiplier * mover.SpeedLimit;
-        var maxReverse = MathF.Min(mover.MaxReverseSpeed * speedMultiplier, maxSpeed);
+        // LuaM-start
+        var maxSpeed = mover.EffectiveMaxSpeed * speedMultiplier * mover.SpeedLimit;
+        var maxReverse = MathF.Min(mover.MaxReverseSpeed * mover.ModuleSpeedMultiplier * speedMultiplier, maxSpeed);
+        // LuaM-end
 
         float targetSpeed;
         float rate;
@@ -511,7 +513,7 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
         if (handbrake && TryComp<HoverVehicleComponent>(uid, out var hover))
         {
             targetSpeed = 0f;
-            rate = hover.BrakeDeceleration(mover.MaxSpeed);
+            rate = hover.BrakeDeceleration(mover.EffectiveMaxSpeed);
         }
         // LuaM-end
         else if (throttle == 0f || throttle * mover.CurrentSpeed < 0f)
@@ -522,7 +524,7 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
         else
         {
             targetSpeed = throttle > 0f ? maxSpeed : -maxReverse;
-            rate = throttle > 0f ? mover.Acceleration : mover.ReverseAcceleration;
+            rate = (throttle > 0f ? mover.Acceleration : mover.ReverseAcceleration) * mover.ModuleAccelerationMultiplier; // LuaM
             if (handbrake)
             {
                 targetSpeed *= mover.HandbrakeSpeedScale;
@@ -798,7 +800,7 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
             if (velocity.Length() > LandingSpeed)
             {
                 var along = Vector2.Dot(velocity, heading.ToWorldVec());
-                mover.CurrentSpeed = Math.Clamp(along, -mover.MaxReverseSpeed, mover.MaxSpeed);
+                mover.CurrentSpeed = Math.Clamp(along, -mover.MaxReverseSpeed * mover.ModuleSpeedMultiplier, mover.EffectiveMaxSpeed);
             }
 
             _physics.SetLinearVelocity(uid, Vector2.Zero, body: body);

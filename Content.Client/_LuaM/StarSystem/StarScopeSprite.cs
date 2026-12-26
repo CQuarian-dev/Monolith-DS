@@ -46,10 +46,15 @@ public sealed class StarScopeSprite : IDisposable
         _prototypes = prototypes;
     }
 
+    // LuaM-start
+    internal static bool UsesDiskScale(PlanetarySystem system) =>
+        system.Star.Shader == "GalaxyStar" || (system.Star.Shader == "ProteusStar" && system.AsteroidBelt != null);
+    // LuaM-end
+
     public void Draw(DrawingHandleScreen handle, PlanetarySystem system, Vector2 centre, float radius, float turn, UIBox2 bounds)
     {
         // Keep the luminous band outside the central station hull.
-        if (system.Star.Shader == "ProteusStar" && system.AsteroidBelt != null)
+        if (UsesDiskScale(system)) // LuaM
             radius *= 1.65f;
 
         if (radius <= 0f || !UIBox2.FromDimensions(centre - new Vector2(radius * 1.42f),
@@ -84,6 +89,13 @@ public sealed class StarScopeSprite : IDisposable
         }
         else if (star.Shader == "ProteusStar")
             reach = MathF.Max(2.6f, diskReach / (25f * star.Radius));
+        // LuaM-start
+        else if (star.Shader == "GalaxyStar")
+        {
+            reach = 1.35f;
+            _shader.SetParameter("scopePixelWidth", reach / radius);
+        }
+        // LuaM-end
         _shader.SetParameter("starWorldPos", Vector2.Zero);
         _shader.SetParameter("starRadius", 1f);
         _shader.SetParameter("solarRadiusFactor", 1f);

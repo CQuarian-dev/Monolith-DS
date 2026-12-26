@@ -34,6 +34,12 @@
                 <CheckBox Name="GlowStreaksCheckBox"
                           Text="{Loc 'ui-options-luam-glow-streaks'}"
                           ToolTip="{Loc 'ui-options-luam-glow-streaks-tooltip'}" />
+                <CheckBox Name="ColorBleedCheckBox"
+                          Text="{Loc 'ui-options-luam-color-bleed'}"
+                          ToolTip="{Loc 'ui-options-luam-color-bleed-tooltip'}" />
+                <CheckBox Name="SoftHighlightsCheckBox"
+                          Text="{Loc 'ui-options-luam-soft-highlights'}"
+                          ToolTip="{Loc 'ui-options-luam-soft-highlights-tooltip'}" />
                 <CheckBox Name="ItemGlowCheckBox"
                           Text="{Loc 'ui-options-luam-item-glow'}"
                           ToolTip="{Loc 'ui-options-luam-item-glow-tooltip'}" />
@@ -52,19 +58,34 @@
                 <CheckBox Name="DamageAberrationCheckBox"
                           Text="{Loc 'ui-options-luam-damage-aberration'}"
                           ToolTip="{Loc 'ui-options-luam-damage-aberration-tooltip'}" />
+                <CheckBox Name="ScpVignetteCheckBox"
+                          Text="{Loc 'ui-options-scp-vignette'}"
+                          ToolTip="{Loc 'ui-options-scp-vignette-tooltip'}" />
                 <CheckBox Name="FilmGrainCheckBox"
                           Text="{Loc 'ui-options-luam-film-grain'}"
                           ToolTip="{Loc 'ui-options-luam-film-grain-tooltip'}" />
+                <CheckBox Name="FilmToneCheckBox"
+                          Text="{Loc 'ui-options-luam-film-tone'}"
+                          ToolTip="{Loc 'ui-options-luam-film-tone-tooltip'}" />
                 <CheckBox Name="DustMotesCheckBox"
                           Text="{Loc 'ui-options-luam-dust-motes'}"
                           ToolTip="{Loc 'ui-options-luam-dust-motes-tooltip'}" />
+                <CheckBox Name="LightScatteringCheckBox"
+                          Text="{Loc 'ui-options-luam-light-scattering'}"
+                          ToolTip="{Loc 'ui-options-luam-light-scattering-tooltip'}" />
+                <CheckBox Name="MetalFloorSheenCheckBox"
+                          Text="{Loc 'ui-options-luam-metal-floor-sheen'}"
+                          ToolTip="{Loc 'ui-options-luam-metal-floor-sheen-tooltip'}" />
                 <CheckBox Name="PuddleReflectionsCheckBox"
                           Text="{Loc 'ui-options-luam-puddle-reflections'}"
                           ToolTip="{Loc 'ui-options-luam-puddle-reflections-tooltip'}" />
+                <CheckBox Name="PuddleRipplesCheckBox"
+                          Text="{Loc 'ui-options-luam-puddle-ripples'}"
+                          ToolTip="{Loc 'ui-options-luam-puddle-ripples-tooltip'}" />
                 <CheckBox Name="EntityShadowsCheckBox"
                           Text="{Loc 'ui-options-luam-entity-shadows'}"
                           ToolTip="{Loc 'ui-options-luam-entity-shadows-tooltip'}" />
-                <CheckBox Name="AmbientOcclusionCheckBox" Text="{Loc 'ui-options-ambient-occlusion'}" />
+                <CheckBox Name="AmbientOcclusionCheckBox" Text="{Loc 'ui-options-luam-ambient-occlusion'}" />
                 <CheckBox Name="ContactShadowsCheckBox"
                           Text="{Loc 'ui-options-luam-contact-shadows'}"
                           ToolTip="{Loc 'ui-options-luam-contact-shadows-tooltip'}" />
@@ -104,6 +125,11 @@
                 <CheckBox Name="UIScaleAutoCheckBox" />
                 <!-- LuaM-end -->
                 <CheckBox Name="ViewportStretchCheckBox" Text="{Loc 'ui-options-vp-stretch'}" />
+                <!-- LuaM-start -->
+                <ui:OptionDropDown Name="DropDownFilterMode"
+                                   Title="{Loc 'ui-options-filter-label'}"
+                                   ToolTip="{Loc 'ui-options-filter-tooltip'}" />
+                <!-- LuaM-end -->
                 <ui:OptionSlider Name="ViewportScaleSlider" Title="{Loc ui-options-vp-scale}" />
                 <ui:OptionSlider Name="ViewportWidthSlider" Title="{Loc ui-options-vp-width}" />
                 <CheckBox Name="IntegerScalingCheckBox"

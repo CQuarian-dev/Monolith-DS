@@ -69,6 +69,14 @@ public sealed partial class PostEffectsSystem : EntitySystem
         Subs.CVar(_cfg, LuaMCVars.GlowEnabled, _ => UpdateOverlays());
         Subs.CVar(_cfg, LuaMCVars.GlowIntensity, _ => UpdateOverlays());
         Subs.CVar(_cfg, LuaMCVars.GlowStreaks, _ => UpdateOverlays());
+        // LuaM-start
+        Subs.CVar(_cfg, LuaMCVars.ColorBleed, _ => UpdateOverlays());
+        Subs.CVar(_cfg, LuaMCVars.SoftHighlights, _ => UpdateOverlays());
+        Subs.CVar(_cfg, LuaMCVars.FilmTone, _ => UpdateOverlays());
+        Subs.CVar(_cfg, LuaMCVars.LightScattering, _ => UpdateOverlays());
+        Subs.CVar(_cfg, LuaMCVars.MetalFloorSheen, _ => UpdateOverlays());
+        Subs.CVar(_cfg, LuaMCVars.PuddleRipples, _ => UpdateOverlays());
+        // LuaM-end
         Subs.CVar(_cfg, LuaMCVars.HeatHazeEnabled, _ => UpdateOverlays());
         Subs.CVar(_cfg, LuaMCVars.Shockwaves, _ => UpdateOverlays());
         Subs.CVar(_cfg, LuaMCVars.ProjectileTrails, _ => UpdateOverlays());
@@ -122,14 +130,36 @@ public sealed partial class PostEffectsSystem : EntitySystem
         {
             glow.Intensity = intensity;
             glow.Streaks = _cfg.GetCVar(LuaMCVars.GlowStreaks);
+            // LuaM-start
+            glow.ColorBleed = _cfg.GetCVar(LuaMCVars.ColorBleed);
+            glow.SoftHighlights = _cfg.GetCVar(LuaMCVars.SoftHighlights);
+            // LuaM-end
         }
 
         Set(ref _haze, motion && _cfg.GetCVar(LuaMCVars.HeatHazeEnabled), static () => new HeatHazeOverlay());
         Set(ref _shockwave, motion && _cfg.GetCVar(LuaMCVars.Shockwaves), static () => new ShockwaveOverlay());
         Set(ref _trails, _cfg.GetCVar(LuaMCVars.ProjectileTrails), static () => new TrailOverlay());
         Set(ref _speedStreaks, motion && _cfg.GetCVar(LuaMCVars.SpeedBlur), static () => new SpeedStreaksOverlay());
-        Set(ref _dust, motion && _cfg.GetCVar(LuaMCVars.DustMotes), static () => new DustMotesOverlay());
-        Set(ref _reflections, _cfg.GetCVar(LuaMCVars.PuddleReflections), static () => new PuddleReflectionOverlay());
+        // LuaM-start
+        var motes = motion && _cfg.GetCVar(LuaMCVars.DustMotes);
+        var scatter = _cfg.GetCVar(LuaMCVars.LightScattering);
+        var metal = _cfg.GetCVar(LuaMCVars.MetalFloorSheen);
+        if (Set(ref _dust, motes || scatter || metal, static () => new DustMotesOverlay()) is { } dust)
+        {
+            dust.Motes = motes;
+            dust.Scattering = scatter;
+            dust.MetalSheen = metal;
+        }
+
+        var reflections = _cfg.GetCVar(LuaMCVars.PuddleReflections);
+        var ripples = _cfg.GetCVar(LuaMCVars.PuddleRipples);
+        if (Set(ref _reflections, reflections || ripples, static () => new PuddleReflectionOverlay()) is { } puddles)
+        {
+            puddles.Reflections = reflections;
+            puddles.Ripples = ripples;
+            puddles.StaticRipples = !motion;
+        }
+        // LuaM-end
         Set(ref _shadows, _cfg.GetCVar(LuaMCVars.EntityShadows), static () => new EntityShadowOverlay());
         Set(ref _lasers, _cfg.GetCVar(LuaMCVars.LaserEffects), static () => new LaserEffectsOverlay());
         Set(ref _plumes, _cfg.GetCVar(LuaMCVars.ThrusterEffects), static () => new ThrusterPlumeOverlay());
@@ -156,8 +186,12 @@ public sealed partial class PostEffectsSystem : EntitySystem
 
         var film = _cfg.GetCVar(LuaMCVars.FilmGrain);
         var aberration = motion && _cfg.GetCVar(LuaMCVars.DamageAberration);
-        if (Set(ref _film, film || aberration, static () => new ScreenFilmOverlay()) is { } screenFilm)
+        // LuaM-start
+        var tone = _cfg.GetCVar(LuaMCVars.FilmTone);
+        if (Set(ref _film, film || tone || aberration, static () => new ScreenFilmOverlay()) is { } screenFilm)
         {
+            screenFilm.Tone = tone;
+            // LuaM-end
             screenFilm.Film = film;
             if (aberration && !screenFilm.Aberration)
                 _damageOwner = null;

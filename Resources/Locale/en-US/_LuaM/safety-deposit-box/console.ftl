@@ -9,6 +9,8 @@ safety-deposit-popup-insert-box = Please insert a safety deposit box.
 safety-deposit-popup-invalid-box = Invalid safety deposit box.
 safety-deposit-popup-not-owner = This box does not belong to you.
 safety-deposit-popup-no-storage = Error: Box has no storage.
+# LuaM
+safety-deposit-popup-save-failed = Could not save the box. Remove { $item } and try again.
 safety-deposit-popup-stored = Safety deposit box contents saved. The box has been stored.
 safety-deposit-popup-not-found = Box not found.
 safety-deposit-popup-not-lost = This box is not lost and cannot be reclaimed.

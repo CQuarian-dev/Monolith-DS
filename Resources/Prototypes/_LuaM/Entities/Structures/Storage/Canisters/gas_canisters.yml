@@ -16,6 +16,10 @@
   - type: Construction
     graph: AdvancedStorageCanister
     node: plastitanium
+  # LuaM-start
+  - type: StaticPrice
+    price: 1800
+  # LuaM-end
 
 - type: entity
   parent: StorageCanister
@@ -35,6 +39,10 @@
   - type: Construction
     graph: AdvancedStorageCanister
     node: bluespace
+  # LuaM-start
+  - type: StaticPrice
+    price: 3600
+  # LuaM-end
 
 - type: entity
   parent: StorageCanister
@@ -54,3 +62,7 @@
   - type: Construction
     graph: AdvancedStorageCanister
     node: bluespaceIridite
+  # LuaM-start
+  - type: StaticPrice
+    price: 5760
+  # LuaM-end

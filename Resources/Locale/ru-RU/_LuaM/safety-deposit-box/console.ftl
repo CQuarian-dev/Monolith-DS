@@ -9,6 +9,8 @@ safety-deposit-popup-insert-box = Вставьте сейфовую ячейку
 safety-deposit-popup-invalid-box = Неподходящая сейфовая ячейка.
 safety-deposit-popup-not-owner = Эта ячейка вам не принадлежит.
 safety-deposit-popup-no-storage = Ошибка: у ячейки нет хранилища.
+# LuaM
+safety-deposit-popup-save-failed = Не удалось сохранить ячейку. Извлеките «{ $item }» и попробуйте снова.
 safety-deposit-popup-stored = Содержимое ячейки сохранено, ячейка сдана на хранение.
 safety-deposit-popup-not-found = Ячейка не найдена.
 safety-deposit-popup-not-lost = Эта ячейка не утеряна, вернуть её нельзя.

@@ -24,6 +24,7 @@
   - JawsOfLifeViperRecipe # LuaM
   - PowerDrillViperRecipe # LuaM
   - WelderExperimentalViperRecipe # LuaM
+  - HyposprayViperGroup # LuaM
   - ClothingShoesBootsSpeedViperRecipe # LuaM: the speed boots tech disk
   # LuaM-start: Viper Group S14, Kedr and Saiga
   - WeaponRifleS14

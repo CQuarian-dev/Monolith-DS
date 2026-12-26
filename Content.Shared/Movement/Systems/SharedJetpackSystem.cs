@@ -399,8 +399,12 @@ public abstract partial class SharedJetpackSystem : EntitySystem
     // Mono
     private void OnJetpackUserMagbootsToggled(EntityUid uid, JetpackUserComponent component, ref MagbootsToggledEvent args)
     {
-        if (!args.State || !IsEnabled(component.Jetpack) || _gravity.IsWeightless(uid) || !TryComp<JetpackComponent>(component.Jetpack, out var jetpack))
+        // LuaM-start
+        // Equipping magboots can precede the jetpack reference when applying a client snapshot.
+        if (!args.State || !TryComp<JetpackComponent>(component.Jetpack, out var jetpack) ||
+            jetpack.JetpackUser != uid || _gravity.IsWeightless(uid))
             return;
+        // LuaM-end
 
         _popup.PopupClient(Loc.GetString("jetpack-to-grid"), uid, uid);
         SetEnabled(component.Jetpack, jetpack, false, uid);
